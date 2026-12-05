@@ -1,0 +1,411 @@
+<title>RAG desde cero</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: una columna de lectura (~880px) con diagramas a ancho completo; niveles como lista expandible */
+:root {
+  --bg: #f4f6fa; --surface: #ffffff; --fg: #172033; --muted: #5a6478; --line: #d9dee8;
+  --accent: #0b7480; --accent-soft: #dff1f2; --warm: #b86e0a; --warm-soft: #fbefdc; --ok: #2f8f57;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e131d; --surface: #161d2a; --fg: #e5e9f1; --muted: #9aa4b8; --line: #2a3344;
+  --accent: #3fc3cd; --accent-soft: #143238; --warm: #f0a845; --warm-soft: #3a2a12; --ok: #5cc98a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e131d; --surface: #161d2a; --fg: #e5e9f1; --muted: #9aa4b8; --line: #2a3344;
+  --accent: #3fc3cd; --accent-soft: #143238; --warm: #f0a845; --warm-soft: #3a2a12; --ok: #5cc98a; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; }
+.wrap { max-width: 920px; margin: 0 auto; padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 56px; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); letter-spacing: -0.02em; }
+h2 { font-size: 1.6rem; letter-spacing: -0.01em; }
+h3 { font-size: 1.1rem; }
+p { margin: 0; max-width: 66ch; }
+section { display: grid; gap: 18px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { font-size: 1.15rem; color: var(--muted); }
+code, .mono { font-family: var(--mono); font-size: 0.9em; }
+.facts { display: flex; flex-wrap: wrap; gap: 10px 28px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.facts b { color: var(--fg); font-weight: 500; font-size: 15px; display: block; }
+
+figure { margin: 0; display: grid; gap: 10px; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; color: var(--fg); }
+.diagram svg { display: block; width: 100%; min-width: 640px; height: auto; }
+figcaption { font-size: 14px; color: var(--muted); max-width: 70ch; }
+
+/* niveles */
+.levels { display: grid; gap: 0; border-top: 1px solid var(--line); }
+.level { border-bottom: 1px solid var(--line); }
+.level summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center; padding: 16px 4px; }
+.level summary::-webkit-details-marker { display: none; }
+.level summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.num { font-family: var(--display); font-weight: 700; font-size: 1.5rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+.lv-title { min-width: 0; }
+.lv-title span { display: block; font-size: 13px; color: var(--muted); font-family: var(--mono); }
+.meter { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.dots { display: flex; gap: 3px; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--ok); }
+.lv-body { padding: 0 4px 22px 62px; display: grid; gap: 16px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px 28px; }
+.cols > div { min-width: 0; }
+.label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+ul { margin: 0; padding-left: 18px; }
+li { margin: 2px 0; }
+.checks { display: flex; flex-wrap: wrap; gap: 8px; }
+.checks label { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; cursor: pointer; background: var(--surface); }
+.checks input { accent-color: var(--ok); }
+.checks label:has(input:checked) { border-color: var(--ok); }
+.badge { font-size: 13px; color: var(--warm); font-family: var(--mono); }
+
+/* medición */
+.weights { display: flex; height: 38px; border-radius: 8px; overflow: hidden; font-family: var(--mono); font-size: 12px; }
+.weights div { display: flex; align-items: center; justify-content: center; color: #fff; min-width: 0; padding: 0 6px; white-space: nowrap; overflow: hidden; }
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px 28px; }
+.tool { display: grid; gap: 2px; min-width: 0; }
+.tool code { color: var(--accent); }
+
+/* playground */
+.play { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+.play svg { width: 100%; height: auto; color: var(--fg); }
+select { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); width: 100%; }
+.results { display: grid; gap: 6px; margin-top: 12px; }
+.res { display: grid; grid-template-columns: 1fr 64px; gap: 10px; align-items: center; font-size: 14px; padding: 6px 8px; border-radius: 6px; }
+.res.top { background: var(--accent-soft); }
+.res .cos { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+.note { font-size: 13px; color: var(--muted); }
+
+/* setup */
+.steps { display: grid; gap: 10px; counter-reset: s; }
+.cmd { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.cmd code { overflow-x: auto; white-space: nowrap; min-width: 0; }
+.cmd .why { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+button { font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.tablewrap { overflow-x: auto; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+
+@media (max-width: 640px) {
+  .play { grid-template-columns: 1fr; }
+  .lv-body { padding-left: 4px; }
+  .level summary { grid-template-columns: 34px 1fr; }
+  .meter { grid-column: 2; }
+}
+@media (prefers-reduced-motion: no-preference) { .res, .dots i { transition: background-color .2s; } }
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:16px">
+    <div class="eyebrow">Plan de aprendizaje · 100 % local</div>
+    <h1>RAG desde cero</h1>
+    <p class="lead">Siete niveles, de "¿qué es un embedding?" a una app que responde preguntas sobre tus propios documentos. Cada nivel se mide con quiz, ejercicios autocorregidos, un caso práctico y un examen.</p>
+    <div class="facts">
+      <div><b>7 niveles</b>sencillo → avanzado</div>
+      <div><b>≈ 46 horas</b>1 h/día, 6–7 semanas</div>
+      <div><b>1024 dims</b>vectores de bge-m3</div>
+      <div><b>0 APIs pagas</b>Ollama + Qdrant en tu PC</div>
+    </div>
+  </header>
+
+  <section>
+    <div class="eyebrow">Lo que vas a construir</div>
+    <h2>Un RAG tiene dos caminos</h2>
+    <p>Primero guardas tus documentos como vectores (ingesta, se hace una vez). Después, por cada pregunta, buscas los trozos más parecidos y se los das al LLM para que responda con citas. Las etiquetas <span class="mono">N2…N6</span> marcan el nivel donde aprendes cada pieza.</p>
+    <figure>
+      <div class="diagram">
+        <svg viewBox="0 0 900 330" role="img" aria-label="Ingesta: documentos se trocean, se convierten en vectores con bge-m3 y se guardan en Qdrant. Consulta: la pregunta se convierte en vector, Qdrant devuelve los trozos más parecidos, se arma un prompt y gemma3 responde con citas.">
+          <defs>
+            <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+            <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b9aa6"/></marker>
+          </defs>
+          <g font-family="IBM Plex Sans, system-ui, sans-serif" font-size="13" fill="currentColor">
+            <text x="10" y="22" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="1" opacity=".7">INGESTA · UNA VEZ</text>
+            <text x="10" y="200" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="1" opacity=".7">CONSULTA · CADA PREGUNTA</text>
+
+            <!-- ingesta -->
+            <rect x="10" y="40" width="130" height="56" rx="8" fill="none" stroke="currentColor"/>
+            <text x="75" y="64" text-anchor="middle" font-weight="600">Documentos</text>
+            <text x="75" y="82" text-anchor="middle" font-size="11" opacity=".7">.md .txt .pdf</text>
+
+            <rect x="200" y="40" width="130" height="56" rx="8" fill="none" stroke="currentColor"/>
+            <text x="265" y="64" text-anchor="middle" font-weight="600">Trocear</text>
+            <text x="265" y="82" text-anchor="middle" font-size="11" opacity=".7">chunks ~600 car. · N4</text>
+
+            <rect x="390" y="40" width="130" height="56" rx="8" fill="none" stroke="currentColor"/>
+            <text x="455" y="64" text-anchor="middle" font-weight="600">bge-m3</text>
+            <text x="455" y="82" text-anchor="middle" font-size="11" opacity=".7">texto → vector · N2</text>
+
+            <line x1="140" y1="68" x2="198" y2="68" stroke="currentColor" marker-end="url(#ar)"/>
+            <line x1="330" y1="68" x2="388" y2="68" stroke="currentColor" marker-end="url(#ar)"/>
+            <line x1="520" y1="68" x2="640" y2="68" stroke="currentColor" marker-end="url(#ar)"/>
+            <text x="580" y="60" text-anchor="middle" font-size="11">upsert vector</text>
+            <text x="580" y="86" text-anchor="middle" font-size="11" opacity=".7">+ payload (fuente)</text>
+
+            <!-- qdrant central -->
+            <rect x="642" y="40" width="150" height="250" rx="10" fill="none" stroke="#0b9aa6" stroke-width="2"/>
+            <text x="717" y="66" text-anchor="middle" font-weight="600">Qdrant</text>
+            <text x="717" y="84" text-anchor="middle" font-size="11" opacity=".7">base vectorial · N3</text>
+            <g opacity=".55" font-family="IBM Plex Mono, monospace" font-size="10">
+              <text x="717" y="118" text-anchor="middle">[0.12, -0.03, … ]</text>
+              <text x="717" y="136" text-anchor="middle">[0.08, 0.41, … ]</text>
+              <text x="717" y="154" text-anchor="middle">[-0.22, 0.17, … ]</text>
+              <text x="717" y="172" text-anchor="middle">40 trozos × 1024</text>
+            </g>
+
+            <!-- consulta -->
+            <rect x="10" y="218" width="130" height="56" rx="8" fill="none" stroke="currentColor"/>
+            <text x="75" y="242" text-anchor="middle" font-weight="600">Pregunta</text>
+            <text x="75" y="260" text-anchor="middle" font-size="11" opacity=".7">"¿error E-47?"</text>
+
+            <rect x="200" y="218" width="130" height="56" rx="8" fill="none" stroke="currentColor"/>
+            <text x="265" y="242" text-anchor="middle" font-weight="600">bge-m3</text>
+            <text x="265" y="260" text-anchor="middle" font-size="11" opacity=".7">mismo modelo</text>
+
+            <line x1="140" y1="246" x2="198" y2="246" stroke="currentColor" marker-end="url(#ar)"/>
+            <path d="M330 246 L640 246" stroke="currentColor" fill="none" marker-end="url(#ar)"/>
+            <text x="485" y="238" text-anchor="middle" font-size="11">buscar top-k por similitud coseno</text>
+
+            <path d="M717 290 L717 312 L560 312" stroke="#0b9aa6" stroke-width="2" fill="none" marker-end="url(#arA)"/>
+            <text x="640" y="306" text-anchor="middle" font-size="11" fill="#0b9aa6">4 trozos + fuentes</text>
+
+            <rect x="390" y="290" width="168" height="36" rx="8" fill="none" stroke="currentColor"/>
+            <text x="474" y="313" text-anchor="middle" font-weight="600">Prompt = contexto + pregunta</text>
+
+            <path d="M390 308 L330 308" stroke="currentColor" fill="none" marker-end="url(#ar)"/>
+            <rect x="200" y="290" width="128" height="36" rx="8" fill="none" stroke="currentColor"/>
+            <text x="264" y="313" text-anchor="middle" font-weight="600">gemma3 · N4</text>
+            <path d="M200 308 L142 308" stroke="currentColor" fill="none" marker-end="url(#ar)"/>
+            <text x="75" y="304" text-anchor="middle" font-size="12" font-weight="600">Respuesta</text>
+            <text x="75" y="320" text-anchor="middle" font-size="11" opacity=".7">con citas [1][2]</text>
+
+            <text x="830" y="168" font-size="11" opacity=".7" text-anchor="middle">N5:</text>
+            <text x="846" y="184" font-size="11" opacity=".7" text-anchor="middle">+BM25</text>
+            <text x="846" y="200" font-size="11" opacity=".7" text-anchor="middle">+rerank</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>La pregunta y los documentos pasan por el mismo modelo de embeddings; por eso sus vectores se pueden comparar. El LLM solo ve los 4 trozos que devuelve Qdrant, no todos tus documentos.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="eyebrow">Intuición en 30 segundos</div>
+    <h2>Buscar por significado</h2>
+    <p>Un embedding pone cada frase en un punto del espacio. Frases parecidas apuntan en direcciones parecidas, y la similitud coseno mide ese ángulo. Elige una pregunta y mira qué frases de Nébula Café recupera.</p>
+    <div class="play">
+      <svg id="plot" viewBox="-130 -130 260 260" role="img" aria-label="Mapa 2D de frases como flechas desde el origen; la pregunta elegida se resalta junto a las tres frases más cercanas en ángulo."></svg>
+      <div>
+        <label for="q" class="label">Pregunta</label>
+        <select id="q"></select>
+        <div class="results" id="res"></div>
+        <p class="note" style="margin-top:12px">Juguete en 2 dimensiones. bge-m3 hace lo mismo con 1024 números por frase, y Qdrant lo hace con millones de vectores.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Los 7 niveles</div>
+    <h2>Ruta de aprendizaje</h2>
+    <p>Abre un nivel para ver qué aprendes y marca tus avances (se guardan solo en este navegador). El progreso oficial lo lleva <code>uv run curso</code> en tu PC.</p>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Medición</div>
+    <h2>Cómo sabes que aprendiste</h2>
+    <p>Cada nivel termina con una nota sobre 100. Necesitas 90 % en el examen para desbloquear el siguiente. El test diagnóstico (21 preguntas de todo el curso) se hace al empezar y al terminar: la diferencia es tu aprendizaje.</p>
+    <div class="weights" role="img" aria-label="Nota del nivel: 15% quiz, 35% ejercicios, 20% caso práctico, 30% examen">
+      <div style="flex:15;background:#5f7fa8">Quiz 15 %</div>
+      <div style="flex:35;background:#0b7480">Ejercicios 35 %</div>
+      <div style="flex:20;background:#8a6bb0">Caso 20 %</div>
+      <div style="flex:30;background:#b86e0a">Examen 30 %</div>
+    </div>
+    <div class="tools">
+      <div class="tool"><code>curso diagnostico</code><span>Punto de partida y de llegada, mismas preguntas.</span></div>
+      <div class="tool"><code>curso quiz N</code><span>Práctica con explicación inmediata de cada respuesta.</span></div>
+      <div class="tool"><code>curso ejercicio N.k</code><span>Programas una función; un corrector automático la prueba.</span></div>
+      <div class="tool"><code>curso caso N --evaluar</code><span>Problema realista corregido por tu IA local con rúbrica.</span></div>
+      <div class="tool"><code>curso examen N</code><span>Sin ayudas ni feedback hasta el final. Resultado por tema.</span></div>
+      <div class="tool"><code>curso repaso</code><span>Vuelve a preguntarte lo que fallaste hasta acertarlo 2 veces.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Puesta en marcha</div>
+    <h2>Un solo script lo enciende todo</h2>
+    <div class="steps" id="steps"></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Herramientas</div>
+    <h2>Qué corre en tu PC</h2>
+    <div class="tablewrap"><table>
+      <tr><th>Programa</th><th>Para qué</th><th>Dónde</th></tr>
+      <tr><td>Ollama</td><td>Ejecuta los modelos de IA con tu GPU</td><td>Windows nativo · :11434</td></tr>
+      <tr><td>bge-m3</td><td>Texto → vector de 1024 números, bueno en español</td><td>Ollama</td></tr>
+      <tr><td>gemma3:4b</td><td>Redacta las respuestas</td><td>Ollama</td></tr>
+      <tr><td>Qdrant</td><td>Base de datos vectorial con panel web</td><td>Docker · :6333/dashboard</td></tr>
+      <tr><td>Open WebUI</td><td>Chat tipo ChatGPT con tus modelos (opcional)</td><td>Docker · :3000</td></tr>
+      <tr><td>Python + uv</td><td>Lecciones, ejercicios, motor del curso</td><td>.venv del proyecto</td></tr>
+      <tr><td>Laboratorio visual</td><td>Ver embeddings, búsquedas y RAG animados paso a paso</td><td>FastAPI · :8000</td></tr>
+      <tr><td>Streamlit</td><td>Interfaz de la app final</td><td>:8501</td></tr>
+    </table></div>
+  </section>
+</div>
+
+<script>
+const LEVELS = [
+  { n: 0, t: "Preparación del laboratorio", h: 3, badge: "Mecánico/a del laboratorio",
+    learn: ["Qué es Docker: imagen, contenedor, puerto, volumen", "Ollama: descargar y usar modelos locales", "uv y entornos virtuales; lecciones por celdas en VS Code", "Diagnosticar fallos típicos (puertos, servicios apagados)"],
+    practice: ["Verificar todo el entorno con un script", "Tu primera charla con la IA local desde Python y su velocidad en tokens/s"],
+    caso: "Tu compañera no logra arrancar el laboratorio: diagnostica sus errores." },
+  { n: 1, t: "Fundamentos: LLMs, tokens y por qué existe RAG", h: 4, badge: "Aprendiz de IA",
+    learn: ["Un LLM predice el siguiente token", "Tokens, ventana de contexto y temperatura", "Alucinaciones y conocimiento congelado o privado", "Prompt largo vs fine-tuning vs RAG"],
+    practice: ["Ver a la IA inventar datos de Nébula Café", "Hacer RAG a mano pegando el documento correcto"],
+    caso: "Tres empresas: ¿prompt largo, fine-tuning o RAG?" },
+  { n: 2, t: "Embeddings: el significado convertido en números", h: 6, badge: "Cartógrafo/a de significados",
+    learn: ["Vectores sin miedo", "Similitud coseno, producto punto y distancia", "Normalizar vectores", "Limitaciones: negación, números y códigos"],
+    practice: ["Implementar la similitud coseno a mano", "Matriz de similitud y mapa PCA de frases"],
+    caso: "Analiza una matriz de similitud y elige modelo para una mesa de ayuda multilingüe." },
+  { n: 3, t: "Búsqueda semántica y bases de datos vectoriales", h: 7, badge: "Guardián/a de vectores",
+    learn: ["Palabras clave vs significado", "Top-k y el costo de la fuerza bruta", "ANN y HNSW, intuitivamente", "Qdrant: colecciones, payload, filtros"],
+    practice: ["Construir tu propia mini base vectorial con numpy", "Buscador semántico de la FAQ con Qdrant"],
+    caso: "Diseña la base vectorial de una biblioteca de 500.000 libros." },
+  { n: 4, t: "Tu primer RAG: chunking y pipeline completo", h: 7, badge: "Constructor/a de RAG",
+    learn: ["Por qué y cómo trocear documentos", "Solapamiento y encabezados contextuales", "Prompt con contexto numerado y citas", "Responder \"no lo encuentro\""],
+    practice: ["Escribir tus propios chunkers", "Pipeline completo: recuperar → aumentar → generar"],
+    caso: "El asistente falla con la máquina Vesta 3000: ¿recuperación o generación?" },
+  { n: 5, t: "RAG avanzado: medir y mejorar", h: 9, badge: "Ingeniero/a de RAG",
+    learn: ["Hit rate@k, recall@k y MRR", "BM25 y búsqueda híbrida con RRF", "Reranking y reescritura de consultas", "LLM como juez y sus límites"],
+    practice: ["Medir tu buscador con 20 preguntas de evaluación", "Comparar vectorial, BM25 e híbrida"],
+    caso: "Elige entre tres configuraciones mirando sus métricas." },
+  { n: 6, t: "Proyecto final: chat con tus documentos", h: 10, badge: "Maestro/a RAG",
+    learn: ["Arquitectura de una app RAG", "Memoria de conversación y preguntas de seguimiento", "Ingesta incremental sin duplicados", "Siguientes pasos: frameworks, agentes, GraphRAG"],
+    practice: ["Construir la app de chat con Streamlit", "Subir tus propios PDF y medirlos"],
+    caso: "Proyecto final con tus documentos, 10 preguntas propias y un informe." },
+];
+const STEPS = ["Teoría", "Lecciones", "Quiz", "Ejercicios", "Caso", "Examen"];
+
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem("rag-plan") || "{}"); } catch (e) { saved = {}; }
+function save() { try { localStorage.setItem("rag-plan", JSON.stringify(saved)); } catch (e) {} }
+
+const box = document.getElementById("levels");
+LEVELS.forEach(l => {
+  const d = document.createElement("details");
+  d.className = "level";
+  if (l.n === 0) d.open = true;
+  const done = STEPS.filter((_, i) => saved[`${l.n}-${i}`]).length;
+  d.innerHTML = `
+    <summary>
+      <span class="num">${l.n}</span>
+      <span class="lv-title"><h3>${l.t}</h3><span>${l.h} h · insignia: ${l.badge}</span></span>
+      <span class="meter"><span class="dots">${STEPS.map((_, i) => `<i class="${saved[`${l.n}-${i}`] ? "on" : ""}"></i>`).join("")}</span><span class="cnt">${done}/6</span></span>
+    </summary>
+    <div class="lv-body">
+      <div class="cols">
+        <div><div class="label">Aprendes</div><ul>${l.learn.map(x => `<li>${x}</li>`).join("")}</ul></div>
+        <div><div class="label">Practicas</div><ul>${l.practice.map(x => `<li>${x}</li>`).join("")}</ul>
+          <div class="label" style="margin-top:12px">Caso práctico</div><p>${l.caso}</p></div>
+      </div>
+      <div><div class="label">Tu avance</div>
+        <div class="checks">${STEPS.map((s, i) => `<label><input type="checkbox" id="c-${l.n}-${i}" data-k="${l.n}-${i}" ${saved[`${l.n}-${i}`] ? "checked" : ""}>${s}</label>`).join("")}</div>
+      </div>
+      <p class="mono" style="font-size:13px;color:var(--muted)">uv run curso leer ${l.n} · quiz ${l.n} · ejercicios ${l.n} · caso ${l.n} · examen ${l.n}</p>
+    </div>`;
+  box.appendChild(d);
+  d.querySelectorAll("input").forEach(inp => inp.addEventListener("change", () => {
+    saved[inp.dataset.k] = inp.checked; save();
+    const dots = d.querySelectorAll(".dots i");
+    let c = 0;
+    STEPS.forEach((_, i) => { const on = !!saved[`${l.n}-${i}`]; dots[i].classList.toggle("on", on); if (on) c++; });
+    d.querySelector(".cnt").textContent = `${c}/6`;
+  }));
+});
+
+const CMDS = [
+  [".\\iniciar.ps1", "O doble clic en INICIAR.bat: abre Docker y Ollama, descarga modelos, arranca Qdrant y abre el laboratorio visual en localhost:8000."],
+  ["uv run curso diagnostico", "Mide tu punto de partida (también desde la estación Mi progreso)."],
+  ["uv run curso", "Tu progreso y el siguiente paso recomendado."],
+  ["uv run curso glosario coseno", "Qué es, de dónde sale y la matemática de cualquier término."],
+  [".\\detener.ps1", "Apaga el laboratorio y Qdrant sin borrar datos."],
+];
+const steps = document.getElementById("steps");
+CMDS.forEach(([c, why], i) => {
+  const el = document.createElement("div");
+  el.className = "cmd";
+  el.innerHTML = `<code id="cmd-${i}">${c}</code><button type="button" id="copy-${i}">Copiar</button><span class="why">${why}</span>`;
+  steps.appendChild(el);
+  el.querySelector("button").addEventListener("click", async e => {
+    const b = e.currentTarget;
+    try { await navigator.clipboard.writeText(c); b.textContent = "Copiado"; }
+    catch (err) { const r = document.createRange(); r.selectNodeContents(el.querySelector("code")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Seleccionado"; }
+    setTimeout(() => b.textContent = "Copiar", 1500);
+  });
+});
+
+// playground: frases como ángulos en 2D
+const PHRASES = [
+  ["Se admiten perros y gatos con correa", 18, "mascotas"],
+  ["Siempre hay agua fresca para mascotas", 34, "mascotas"],
+  ["La clave del wifi viene en el ticket", 108, "wifi"],
+  ["Cada conexión a internet dura 2 horas", 126, "wifi"],
+  ["El Café Aurora cuesta $3.900", 198, "precios"],
+  ["La leche de avena cuesta $400 extra", 216, "precios"],
+  ["E-47: fallo del caudalímetro del grupo 2", 288, "máquina"],
+  ["E-58: bloqueo por falta de mantenimiento", 306, "máquina"],
+];
+const QUERIES = [
+  ["¿Puedo ir con mi perro?", 24],
+  ["¿Cuál es la contraseña de internet?", 115],
+  ["¿Cuánto vale una bebida de autor?", 204],
+  ["La cafetera muestra un código de error", 296],
+  ["¿Mi gato puede entrar y conectarse al wifi?", 66],
+];
+const rad = a => a * Math.PI / 180;
+const plot = document.getElementById("plot");
+const sel = document.getElementById("q");
+QUERIES.forEach(([q], i) => { const o = document.createElement("option"); o.value = i; o.textContent = q; sel.appendChild(o); });
+const NS = "http://www.w3.org/2000/svg";
+function mk(tag, attrs, text) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; return e; }
+
+function render() {
+  const [, qa] = QUERIES[sel.value];
+  const scored = PHRASES.map(([p, a, cat]) => ({ p, a, cat, cos: Math.cos(rad(a - qa)) })).sort((x, y) => y.cos - x.cos);
+  const top = new Set(scored.slice(0, 3).map(s => s.p));
+  plot.innerHTML = "";
+  const defs = mk("defs", {});
+  const m = mk("marker", { id: "pa", viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "6", markerHeight: "6", orient: "auto" });
+  m.appendChild(mk("path", { d: "M0,0 L10,5 L0,10 z", fill: "currentColor" }));
+  const mq = mk("marker", { id: "pq", viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "6", markerHeight: "6", orient: "auto" });
+  mq.appendChild(mk("path", { d: "M0,0 L10,5 L0,10 z", fill: "#d08a1e" }));
+  defs.append(m, mq); plot.appendChild(defs);
+  plot.appendChild(mk("circle", { cx: 0, cy: 0, r: 100, fill: "none", stroke: "currentColor", "stroke-opacity": ".15", "stroke-dasharray": "3 4" }));
+  plot.appendChild(mk("line", { x1: -110, y1: 0, x2: 110, y2: 0, stroke: "currentColor", "stroke-opacity": ".12" }));
+  plot.appendChild(mk("line", { x1: 0, y1: -110, x2: 0, y2: 110, stroke: "currentColor", "stroke-opacity": ".12" }));
+  PHRASES.forEach(([p, a, cat]) => {
+    const x = 92 * Math.cos(rad(a)), y = -92 * Math.sin(rad(a));
+    const on = top.has(p);
+    const g = mk("g", { color: on ? "#0b9aa6" : "currentColor", opacity: on ? 1 : .35 });
+    g.appendChild(mk("line", { x1: 0, y1: 0, x2: x, y2: y, stroke: "currentColor", "stroke-width": on ? 2 : 1.2, "marker-end": "url(#pa)" }));
+    const lx = 112 * Math.cos(rad(a)), ly = -112 * Math.sin(rad(a));
+    g.appendChild(mk("text", { x: lx, y: ly + 3, "text-anchor": lx > 8 ? "start" : lx < -8 ? "end" : "middle", "font-size": 8, fill: "currentColor", "font-family": "IBM Plex Sans, sans-serif" }, cat));
+    plot.appendChild(g);
+  });
+  const qx = 70 * Math.cos(rad(qa)), qy = -70 * Math.sin(rad(qa));
+  plot.appendChild(mk("line", { x1: 0, y1: 0, x2: qx, y2: qy, stroke: "#d08a1e", "stroke-width": 2.5, "marker-end": "url(#pq)" }));
+  plot.appendChild(mk("circle", { cx: 0, cy: 0, r: 2.5, fill: "currentColor" }));
+  const res = document.getElementById("res");
+  res.innerHTML = scored.map((s, i) => `<div class="res ${i < 3 ? "top" : ""}"><span>${i < 3 ? "▸ " : ""}${s.p}</span><span class="cos">${s.cos.toFixed(2)}</span></div>`).join("");
+}
+sel.addEventListener("change", render);
+render();
+</script>

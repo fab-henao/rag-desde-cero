@@ -1,0 +1,1224 @@
+{
+  "nivel": 2,
+  "preguntas": [
+    {
+      "id": "n2-q01",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "vectores",
+      "dificultad": 1,
+      "pregunta": "En este curso, ¿qué es un **vector**?",
+      "opciones": [
+        "Una lista ordenada de números, que en 2D se puede dibujar como una flecha",
+        "Una palabra clave que se usa para buscar en los documentos",
+        "Un archivo donde se guardan los textos de Nébula Café",
+        "Una flecha que siempre mide 1"
+      ],
+      "correcta": 0,
+      "explicacion": "Un vector es una lista de números como `[4, 3]`; cada número es una componente o dimensión. En 2D lo dibujamos como una flecha desde el origen. No tiene por qué medir 1: eso solo pasa si está **normalizado**."
+    },
+    {
+      "id": "n2-q02",
+      "tipo": "numerica",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "vectores",
+      "dificultad": 1,
+      "pregunta": "¿Cuál es la **norma** (largo) del vector `[6, 8]`?",
+      "respuesta": 10,
+      "tolerancia": 0.01,
+      "explicacion": "Pitágoras: raíz de (6² + 8²) = raíz de (36 + 64) = raíz de 100 = **10**. Con más dimensiones se hace igual: sumas todos los cuadrados y sacas la raíz."
+    },
+    {
+      "id": "n2-q03",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "embeddings",
+      "dificultad": 1,
+      "pregunta": "Con `bge-m3`, la palabra \"café\" y un párrafo completo de la historia de Nébula Café producen vectores del **mismo tamaño** (1024 números).",
+      "correcta": true,
+      "explicacion": "Verdadero. El tamaño del embedding lo fija el modelo, no el texto: `bge-m3` siempre devuelve 1024 dimensiones. El embedding es un \"resumen\" de tamaño fijo del significado (en la lección 2 lo comprobaste con una palabra y un párrafo)."
+    },
+    {
+      "id": "n2-q04",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "similitud",
+      "dificultad": 1,
+      "pregunta": "¿Cuánto vale la similitud coseno entre dos vectores **perpendiculares** (que forman 90°), como `[1, 0]` y `[0, 1]`?",
+      "opciones": [
+        "1",
+        "0",
+        "-1",
+        "0.5"
+      ],
+      "correcta": 1,
+      "explicacion": "cos(90°) = 0. El producto punto es 1·0 + 0·1 = 0, así que el coseno es 0: \"sin relación\". El 1 corresponde a la misma dirección (0°) y el -1 a direcciones opuestas (180°)."
+    },
+    {
+      "id": "n2-q05",
+      "tipo": "completar",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "normalizacion",
+      "dificultad": 1,
+      "pregunta": "Dividir un vector por su propio largo para que mida exactamente 1, sin cambiar su dirección, se llama ________ el vector.",
+      "respuestas_aceptadas": [
+        "normalizar",
+        "normalizarlo",
+        "normalización",
+        "normalizacion"
+      ],
+      "explicacion": "**Normalizar**: `v / |v|`. Por ejemplo `[3, 4]` (largo 5) queda `[0.6, 0.8]` (largo 1). Con vectores normalizados, el coseno y el producto punto dan lo mismo."
+    },
+    {
+      "id": "n2-q06",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "similitud",
+      "dificultad": 1,
+      "pregunta": "Comparas una pregunta con 3 documentos usando **distancia euclidiana** y obtienes 0.86, 1.10 y 1.17. ¿Cuál es el documento más parecido?",
+      "opciones": [
+        "El de 0.86, porque con la distancia el valor más bajo es el más parecido",
+        "El de 1.17, porque el valor más alto siempre es el más parecido",
+        "Ninguno: la distancia solo sirve para vectores en 2D",
+        "No se puede saber sin convertir antes las distancias a porcentajes"
+      ],
+      "correcta": 0,
+      "explicacion": "La distancia mide qué tan lejos quedan las puntas de las flechas: **menos distancia = más parecido** (distancia 0 = idénticos). Es al revés que el coseno, donde el valor más alto gana. Funciona igual en 2 o en 1024 dimensiones."
+    },
+    {
+      "id": "n2-q07",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "embeddings",
+      "dificultad": 1,
+      "pregunta": "En un embedding de `bge-m3`, cada dimensión por separado representa un concepto que podemos nombrar; por ejemplo, la dimensión 37 mide \"qué tan relacionado está el texto con mascotas\".",
+      "correcta": false,
+      "explicacion": "Falso. El significado está **repartido entre todas** las dimensiones a la vez, como los píxeles de una foto: ninguno por sí solo es \"la cara\". Por eso comparamos vectores completos (con el coseno) y no miramos números sueltos."
+    },
+    {
+      "id": "n2-q08",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "modelos",
+      "dificultad": 1,
+      "pregunta": "Un turista pregunta *\"Can I bring my dog?\"* y la búsqueda con `bge-m3` encuentra la frase en español *\"Se admiten perros y gatos con correa\"*. ¿Por qué funciona?",
+      "opciones": [
+        "Porque `bge-m3` es multilingüe: ubica textos con el mismo significado cerca en el mismo mapa, aunque estén en idiomas distintos",
+        "Porque Ollama traduce automáticamente todas las preguntas al español antes de buscar",
+        "Porque las dos frases comparten muchas letras iguales",
+        "Por casualidad: los embeddings solo funcionan dentro de un mismo idioma"
+      ],
+      "correcta": 0,
+      "explicacion": "Un modelo **multilingüe** aprendió con textos en muchos idiomas a poner \"dog\" y \"perro\" en la misma zona del mapa de significados. No hay traducción de por medio ni comparación de letras."
+    },
+    {
+      "id": "n2-q09",
+      "tipo": "numerica",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "similitud",
+      "dificultad": 2,
+      "pregunta": "Calcula la similitud coseno entre `a = [3, 4]` y `b = [4, 3]`. (Escribe el número con dos decimales).",
+      "respuesta": 0.96,
+      "tolerancia": 0.01,
+      "explicacion": "a·b = 3·4 + 4·3 = 24. |a| = |b| = 5. cos = 24 / (5 · 5) = 24 / 25 = **0.96**. Apuntan hacia lados muy parecidos (unos 16°)."
+    },
+    {
+      "id": "n2-q10",
+      "tipo": "numerica",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "similitud",
+      "dificultad": 2,
+      "pregunta": "¿Cuál es el **producto punto** entre `[2, -1, 3]` y `[4, 0, -2]`?",
+      "respuesta": 2,
+      "tolerancia": 0.01,
+      "explicacion": "Se multiplica componente a componente y se suma: 2·4 + (-1)·0 + 3·(-2) = 8 + 0 - 6 = **2**."
+    },
+    {
+      "id": "n2-q11",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "normalizacion",
+      "dificultad": 2,
+      "pregunta": "¿Qué imprime este código?",
+      "codigo": "import numpy as np\n\na = np.array([3, 4])\nprint(a / np.linalg.norm(a))",
+      "opciones": [
+        "[0.6 0.8]",
+        "[3 4]",
+        "5.0",
+        "[0.75 1.  ]"
+      ],
+      "correcta": 0,
+      "explicacion": "`np.linalg.norm(a)` es 5 (Pitágoras), y dividir cada componente por 5 da `[0.6 0.8]`: el vector **normalizado**, que apunta igual pero mide 1. `[0.75 1.]` sería dividir por 4 (el máximo), que no es normalizar."
+    },
+    {
+      "id": "n2-q12",
+      "tipo": "multiple_respuesta",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "matriz_similitud",
+      "dificultad": 2,
+      "pregunta": "Calculas la **matriz de similitud coseno** de 8 frases de Nébula Café. ¿Qué propiedades se cumplen siempre?",
+      "opciones": [
+        "La diagonal vale 1",
+        "Es simétrica: el valor en [i, j] es igual al de [j, i]",
+        "Cada fila suma exactamente 1",
+        "Todos los valores fuera de la diagonal son mayores que 0.5",
+        "Tiene 8 filas y 8 columnas"
+      ],
+      "correctas": [
+        0,
+        1,
+        4
+      ],
+      "explicacion": "La diagonal es cada frase consigo misma (coseno 1). Es simétrica porque cos(A, B) = cos(B, A). Con 8 frases la matriz es 8×8. Las filas **no** suman 1 (no son probabilidades), y nada garantiza valores mayores que 0.5: frases sin relación pueden dar 0.3."
+    },
+    {
+      "id": "n2-q13",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "modelos",
+      "dificultad": 2,
+      "pregunta": "Indexaste los documentos de Nébula Café con `bge-m3` (1024 dimensiones) y, para ir más rápido, calculas los embeddings de las preguntas con `nomic-embed-text` (768). ¿Qué ocurre?",
+      "opciones": [
+        "La comparación falla porque los vectores no tienen el mismo tamaño; y aunque lo tuvieran, cada modelo usa su propio mapa, así que no se pueden mezclar",
+        "Funciona igual de bien, porque ambos modelos convierten texto en números",
+        "Funciona, pero las similitudes salen un poco más bajas",
+        "Ollama convierte automáticamente los vectores de un modelo al otro"
+      ],
+      "correcta": 0,
+      "explicacion": "Cada modelo construye su propio mapa de significados: la coordenada 5 de uno no tiene relación con la coordenada 5 del otro. Aquí además las dimensiones no coinciden (1024 vs 768) y `np.dot` da error. **Regla de oro: el mismo modelo para indexar y para consultar.**"
+    },
+    {
+      "id": "n2-q14",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "normalizacion",
+      "dificultad": 2,
+      "pregunta": "Si dos vectores están normalizados (miden 1), su similitud coseno es exactamente igual a su producto punto.",
+      "correcta": true,
+      "explicacion": "Verdadero. cos = (a·b) / (|a|·|b|), y si |a| = |b| = 1 el denominador vale 1. Por eso con `bge-m3`, que entrega vectores normalizados, basta con el producto punto (más barato de calcular)."
+    },
+    {
+      "id": "n2-q15",
+      "tipo": "ordenar",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "embeddings",
+      "dificultad": 2,
+      "pregunta": "Ordena los pasos de una **búsqueda semántica** en miniatura (los embeddings de los documentos ya están calculados con `bge-m3`):",
+      "elementos": [
+        "Recibir la pregunta del usuario",
+        "Convertir la pregunta en un embedding con bge-m3",
+        "Calcular la similitud coseno con el embedding de cada documento",
+        "Ordenar los documentos de mayor a menor similitud",
+        "Mostrar el documento con la similitud más alta"
+      ],
+      "explicacion": "Primero la pregunta, luego su embedding (¡con el mismo modelo que los documentos!), después la similitud con cada documento, se ordena de mayor a menor y se toma el primero. Es lo que viste en la lección 3 con la pregunta del perro (y lo que programarás tú en el ejercicio 2.4)."
+    },
+    {
+      "id": "n2-q16",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "visualizacion",
+      "dificultad": 3,
+      "pregunta": "Imagina que en el gráfico PCA de la lección 4 las frases \"El Café Aurora cuesta $3.900\" y \"El agua debe estar a 93 °C\" aparecen muy cerca. ¿Qué puedes concluir?",
+      "opciones": [
+        "Nada seguro: PCA es una proyección que pierde información y puede acercar puntos que en 1024 dimensiones están lejos; hay que medir con los vectores completos",
+        "Que el modelo cree que ambas frases significan lo mismo",
+        "Que PCA se equivocó y hay que repetir el gráfico hasta que salgan separadas",
+        "Que esas dos frases tendrán similitud coseno mayor que 0.9 en 1024 dimensiones"
+      ],
+      "correcta": 0,
+      "explicacion": "PCA es como una **sombra**: al aplastar 1024 dimensiones en 2 (en la lección se conservó menos del 20 % de la variación) puntos lejanos pueden quedar juntos. Una proyección nunca aleja puntos, solo los acerca o los deja igual. Las decisiones se toman con los vectores completos."
+    },
+    {
+      "id": "n2-q17",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "limitaciones",
+      "dificultad": 2,
+      "pregunta": "Con `bge-m3`, \"Me gusta el café\" vs \"Adoro el café\" dio 0.935 y vs \"No me gusta el café\" dio 0.837. ¿Qué muestra esto?",
+      "opciones": [
+        "Que el embedding captura sobre todo el tema; una negación cambia poco el vector aunque invierta el significado",
+        "Que el modelo entiende perfectamente la negación, porque 0.837 es un valor bajo",
+        "Que las dos frases negativas son sinónimos",
+        "Que hay un error en el cálculo, porque frases opuestas deberían dar -1"
+      ],
+      "correcta": 0,
+      "explicacion": "0.837 es **muy alto** (más que muchas parejas pregunta-respuesta correctas). Las frases comparten palabras y tema, y el \"no\" pesa poco. Frases opuestas en significado **no** dan -1 con embeddings de texto; eso solo pasa con vectores geométricamente opuestos."
+    },
+    {
+      "id": "n2-q18",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "limitaciones",
+      "dificultad": 3,
+      "pregunta": "Un barista busca *\"La máquina muestra E-47\"* entre los códigos del manual de la Vesta 3000 y la búsqueda semántica devuelve primero la línea de **E-34** (presión de bomba). ¿Cuál es la mejor explicación?",
+      "opciones": [
+        "Los embeddings no comparan caracteres exactos: todas las líneas con forma \"E-dos dígitos: problema de la máquina\" quedan casi a la misma distancia",
+        "El manual tiene un error y E-34 en realidad es el fallo del caudalímetro",
+        "La similitud coseno solo funciona con palabras, nunca con números",
+        "bge-m3 no puede leer guiones, así que ignora el código completo"
+      ],
+      "correcta": 0,
+      "explicacion": "Para el modelo, \"E-47\", \"E-34\" y \"E-12\" son casi lo mismo: códigos cortos de la máquina. Las similitudes quedaron prácticamente empatadas (0.547 vs 0.543) y gana cualquiera. Para códigos exactos se necesita búsqueda por palabras clave (lo verás en el nivel 5)."
+    },
+    {
+      "id": "n2-q19",
+      "tipo": "numerica",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "normalizacion",
+      "dificultad": 3,
+      "pregunta": "Dos vectores **normalizados** tienen similitud coseno 0.68. ¿Cuál es la distancia euclidiana entre ellos? (Pista: para vectores de largo 1, distancia² = 2 - 2·coseno).",
+      "respuesta": 0.8,
+      "tolerancia": 0.01,
+      "explicacion": "distancia² = 2 - 2·0.68 = 2 - 1.36 = 0.64, así que distancia = raíz de 0.64 = **0.8**. Por esta relación, con vectores normalizados el coseno y la distancia ordenan los resultados igual (al revés)."
+    },
+    {
+      "id": "n2-q20",
+      "tipo": "multiple_respuesta",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "similitud",
+      "dificultad": 3,
+      "pregunta": "Tienes dos vectores **no normalizados** `a` y `b`. Multiplicas `a` por 3. ¿Qué afirmaciones son correctas?",
+      "opciones": [
+        "El producto punto a·b se multiplica por 3",
+        "La similitud coseno entre a y b no cambia",
+        "El producto punto siempre queda entre -1 y 1",
+        "La similitud coseno siempre queda entre -1 y 1"
+      ],
+      "correctas": [
+        0,
+        1,
+        3
+      ],
+      "explicacion": "El producto punto depende del largo: (3a)·b = 3(a·b). El coseno divide por los largos, así que el factor 3 se cancela (solo importa el ángulo). El coseno siempre está entre -1 y 1; el producto punto **no** tiene límites, salvo que los vectores estén normalizados."
+    },
+    {
+      "id": "n2-e01",
+      "tipo": "numerica",
+      "uso": [
+        "examen"
+      ],
+      "tema": "vectores",
+      "dificultad": 2,
+      "pregunta": "Calcula la norma (largo) del vector de 3 dimensiones `[2, -3, 6]`.",
+      "respuesta": 7,
+      "tolerancia": 0.01,
+      "explicacion": "raíz de (2² + (-3)² + 6²) = raíz de (4 + 9 + 36) = raíz de 49 = **7**. Los negativos al cuadrado suman en positivo."
+    },
+    {
+      "id": "n2-e02",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "similitud",
+      "dificultad": 2,
+      "pregunta": "¿Qué imprime este código?",
+      "codigo": "import numpy as np\n\na = np.array([1.0, 0.0])\nb = np.array([5.0, 0.0])\nprint(round(float(a @ b), 1), round(float(np.linalg.norm(a - b)), 1))",
+      "opciones": [
+        "5.0 4.0",
+        "1.0 0.0",
+        "5.0 0.0",
+        "1.0 4.0"
+      ],
+      "correcta": 0,
+      "explicacion": "`a @ b` es el producto punto: 1·5 + 0·0 = 5.0. `norm(a - b)` es la distancia: |[-4, 0]| = 4.0. Fíjate en que ambos vectores apuntan igual (coseno 1), pero la distancia es grande: coseno y distancia miden cosas distintas cuando los vectores no están normalizados."
+    },
+    {
+      "id": "n2-e03",
+      "tipo": "numerica",
+      "uso": [
+        "examen"
+      ],
+      "tema": "similitud",
+      "dificultad": 2,
+      "pregunta": "Calcula la similitud coseno entre `[1, 0, 1]` y `[1, 1, 0]`.",
+      "respuesta": 0.5,
+      "tolerancia": 0.01,
+      "explicacion": "Producto punto: 1·1 + 0·1 + 1·0 = 1. Normas: raíz de 2 y raíz de 2, cuyo producto es 2. cos = 1/2 = **0.5** (un ángulo de 60°)."
+    },
+    {
+      "id": "n2-e04",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "examen"
+      ],
+      "tema": "similitud",
+      "dificultad": 2,
+      "pregunta": "La similitud coseno entre el vector cero `[0, 0]` y `[3, 4]` vale 0, porque los vectores \"no tienen nada en común\".",
+      "correcta": false,
+      "explicacion": "Falso. El vector cero mide 0, así que el coseno sería 0 / (0 · 5) = 0 / 0: una división por cero, **no está definido**. No es lo mismo que \"perpendiculares\" (coseno 0), donde los dos vectores sí tienen largo. Por eso tu `similitud_coseno` del ejercicio 2.1 lanza `ValueError` en ese caso (numpy, en cambio, devolvería `nan` con un aviso)."
+    },
+    {
+      "id": "n2-e05",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "modelos",
+      "dificultad": 2,
+      "pregunta": "Valentina cambia en el archivo `.env` el modelo de embeddings por otro que **también** produce 1024 dimensiones, pero no vuelve a indexar los documentos. Las búsquedas no dan ningún error. ¿Qué pasa realmente?",
+      "opciones": [
+        "Los resultados pierden sentido sin avisar: los documentos están en el \"mapa\" del modelo viejo y las preguntas en el del nuevo; hay que recalcular todos los embeddings",
+        "Todo funciona bien, porque si no hubiera problema de dimensiones Python lo habría detectado",
+        "Solo empeoran las preguntas en inglés; las preguntas en español siguen igual",
+        "Las similitudes se multiplican por un factor constante, así que el orden de los resultados no cambia"
+      ],
+      "correcta": 0,
+      "explicacion": "Que las dimensiones coincidan solo evita el error, no hace comparables los vectores: cada modelo organiza sus coordenadas a su manera. Es el peor escenario porque **falla en silencio**. En la lección 3 lo simulaste reordenando coordenadas: la similitud cayó a casi 0."
+    },
+    {
+      "id": "n2-e06",
+      "tipo": "multiple_respuesta",
+      "uso": [
+        "examen"
+      ],
+      "tema": "limitaciones",
+      "dificultad": 2,
+      "pregunta": "Tienes un buscador que **solo** usa embeddings (`bge-m3`) sobre frases de los documentos de Nébula Café. ¿Cuáles de estas consultas tienen **más riesgo** de traer primero una frase equivocada?",
+      "opciones": [
+        "\"Código de cliente NB-2207\"",
+        "\"¿Qué bebidas no tienen cafeína?\"",
+        "\"Can I bring my cat?\" (con los documentos en español)",
+        "\"¿Hay internet gratis?\" (el documento dice \"El wifi es gratuito\")",
+        "\"¿Qué bebida cuesta $3.700?\""
+      ],
+      "correctas": [
+        0,
+        1,
+        4
+      ],
+      "explicacion": "Los códigos exactos (NB-2207 vs NB-7022 dieron 0.878), la negación (\"no tienen cafeína\" trajo primero al doble espresso) y los números (en la lección 5, buscar \"$3.700\" trajo primero el Café Aurora de $3.900) son debilidades típicas. Cambiar de idioma con un modelo multilingüe o usar sinónimos (internet/wifi) es justo donde los embeddings **brillan**."
+    },
+    {
+      "id": "n2-e07",
+      "tipo": "completar",
+      "uso": [
+        "examen"
+      ],
+      "tema": "visualizacion",
+      "dificultad": 1,
+      "pregunta": "La técnica que proyecta embeddings de 1024 dimensiones sobre 2 dimensiones para poder dibujarlos (perdiendo información) se llama ________ (escribe la sigla).",
+      "respuestas_aceptadas": [
+        "PCA",
+        "análisis de componentes principales",
+        "analisis de componentes principales"
+      ],
+      "explicacion": "**PCA** (análisis de componentes principales) busca las direcciones donde los datos varían más y proyecta sobre ellas. Sirve para explorar grupos, pero las distancias del dibujo no son las reales."
+    },
+    {
+      "id": "n2-e08",
+      "tipo": "ordenar",
+      "uso": [
+        "examen"
+      ],
+      "tema": "similitud",
+      "dificultad": 2,
+      "pregunta": "Ordena estos vectores de **más a menos parecido** a `a = [1, 0]` según la similitud coseno:",
+      "elementos": [
+        "[2, 0.2]",
+        "[1, 1]",
+        "[0, 3]",
+        "[-1, 0.2]"
+      ],
+      "explicacion": "Cosenos con [1, 0]: [2, 0.2] → 2 / raíz de 4.04 ≈ 0.995 (casi la misma dirección); [1, 1] → 0.707 (45°); [0, 3] → 0 (perpendicular); [-1, 0.2] → -1 / raíz de 1.04 ≈ -0.98 (casi opuesto). El largo no importa: [0, 3] es largo pero perpendicular."
+    },
+    {
+      "id": "n2-e09",
+      "tipo": "numerica",
+      "uso": [
+        "examen"
+      ],
+      "tema": "normalizacion",
+      "dificultad": 3,
+      "pregunta": "Dos embeddings **normalizados** `a` y `b` están a una distancia euclidiana de 0.6. Después, por error, alguien multiplica `a` por 2 (ya no mide 1). ¿Cuál es la similitud coseno entre `2a` y `b`?",
+      "respuesta": 0.82,
+      "tolerancia": 0.01,
+      "explicacion": "Dos pasos. 1) Con largo 1 se cumple distancia² = 2 - 2·coseno; despejando, coseno = 1 - distancia²/2 = 1 - 0.36/2 = **0.82**. 2) Multiplicar `a` por 2 alarga la flecha pero no cambia su dirección: el coseno divide por los largos y el 2 se cancela, así que sigue siendo **0.82**. (Lo que sí cambiaría es el producto punto, que pasaría a 1.64, y la distancia)."
+    },
+    {
+      "id": "n2-e10",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "matriz_similitud",
+      "dificultad": 3,
+      "pregunta": "Revisas la matriz de similitud coseno que calculó un compañero y ves que `S[0][2] = 0.77` pero `S[2][0] = 0.52`. ¿Qué concluyes?",
+      "opciones": [
+        "Hay un error en el cálculo: la similitud coseno es simétrica, así que ambos valores deberían ser iguales",
+        "Es normal: la frase 0 se parece más a la 2 que la 2 a la 0",
+        "Significa que la frase 2 es más larga que la frase 0",
+        "Es normal si los vectores no estaban normalizados"
+      ],
+      "correcta": 0,
+      "explicacion": "cos(A, B) = cos(B, A) siempre, porque el producto punto es conmutativo (a·b = b·a) y el denominador |a|·|b| es el mismo. Esto vale aunque los vectores **no** estén normalizados. Una matriz no simétrica delata un bug, por ejemplo normalizar solo uno de los dos lados (`normalizadas @ M.T` en vez de `normalizadas @ normalizadas.T`): así cada fila queda dividida solo por su propio largo."
+    },
+    {
+      "id": "n2-e11",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "normalizacion",
+      "dificultad": 2,
+      "pregunta": "¿Por qué muchas bases de datos vectoriales **normalizan** los vectores una sola vez al guardarlos?",
+      "opciones": [
+        "Porque así, al buscar, el producto punto ya es el coseno y se evita calcular raíces y divisiones en cada comparación",
+        "Porque los vectores normalizados ocupan la mitad de memoria",
+        "Porque normalizar corrige las limitaciones con la negación",
+        "Porque normalizar convierte los vectores a 2 dimensiones"
+      ],
+      "correcta": 0,
+      "explicacion": "Con largo 1, coseno = producto punto: una multiplicación y una suma por dimensión, sin normas ni divisiones en cada búsqueda. Normalizar no cambia el tamaño en memoria, no arregla la negación y no reduce dimensiones."
+    },
+    {
+      "id": "n2-e12",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "examen"
+      ],
+      "tema": "embeddings",
+      "dificultad": 2,
+      "pregunta": "Con `bge-m3`, dos frases sin ninguna relación (por ejemplo, una sobre el wifi y otra sobre el código E-47) suelen tener una similitud coseno cercana a -1.",
+      "correcta": false,
+      "explicacion": "Falso. Con embeddings de texto, lo \"no relacionado\" suele quedar en valores medios (con `bge-m3`, más o menos entre 0.3 y 0.6), no en -1. Por eso hay que comparar valores entre sí y no leerlos como absolutos."
+    },
+    {
+      "id": "n2-e13",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "limitaciones",
+      "dificultad": 3,
+      "pregunta": "\"Constelación\" es la app interna de turnos de Nébula Café. Buscando solo la palabra *\"Constelación\"*, el texto de la app gana por poco: 0.49 frente a 0.39 de un texto sobre observación astronómica que ni siquiera menciona esa palabra. Con *\"¿Cómo pido un cambio de turno en Constelación?\"* gana con holgura: 0.81 frente a 0.43. ¿Qué lo explica?",
+      "opciones": [
+        "La palabra sola es ambigua (nombre propio vs. su sentido común de astronomía); el contexto extra acerca la consulta al significado correcto",
+        "bge-m3 no conoce la palabra \"Constelación\" y la ignora",
+        "Las preguntas siempre funcionan mejor que las palabras sueltas porque terminan en signo de interrogación",
+        "Al agregar palabras, todas las similitudes suben por igual, así que el margen entre el primero y el segundo no cambia"
+      ],
+      "correcta": 0,
+      "explicacion": "Los nombres propios que también son palabras comunes (o las palabras raras) confunden al modelo: aprendió \"constelación\" sobre todo como astronomía, y por eso un texto de estrellas queda cerca aunque no hable de la app. Agregar contexto (\"cambio de turno\") mueve el embedding de la consulta hacia el tema correcto: el margen pasa de 0.10 a 0.38. Si el modelo ignorara la palabra, el texto de la app no ganaría con la palabra sola, y los números muestran que el margen sí cambia. Lo mismo pasará con trozos de documentos cortos: por eso en el nivel 4 les añadirás contexto."
+    },
+    {
+      "id": "n2-e14",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "modelos",
+      "dificultad": 2,
+      "pregunta": "Nébula Café quiere un buscador **local** (notebook de 8 GB de RAM, sin GPU) para mensajes en español, inglés y portugués. En una prueba, \"perro\" vs \"dog\" dio 0.82 con `bge-m3` y 0.42 con `nomic-embed-text`. ¿Qué modelo conviene?",
+      "opciones": [
+        "bge-m3: es multilingüe, cabe en la RAM (~1,2 GB) y corre en local",
+        "nomic-embed-text: es más liviano, y la diferencia de idioma no importa",
+        "Cualquiera de los dos, alternándolos para repartir la carga",
+        "Ninguno: los embeddings no funcionan con más de un idioma"
+      ],
+      "correcta": 0,
+      "explicacion": "El requisito clave es multilingüe, y la prueba lo confirma: con `nomic-embed-text`, \"perro\" quedó más cerca de \"gato\" (0.49) que de \"dog\" (0.42). `bge-m3` cabe de sobra en 8 GB. Alternar modelos sería mezclar mapas: nunca."
+    },
+    {
+      "id": "n2-e15",
+      "tipo": "numerica",
+      "uso": [
+        "examen"
+      ],
+      "tema": "embeddings",
+      "dificultad": 3,
+      "pregunta": "Vas a guardar en memoria los embeddings de **5.000** trozos de documentos calculados con `bge-m3` (1024 dimensiones, cada número en `float32` = 4 bytes). ¿Cuántos **megabytes** ocupan? (Usa 1 MB = 1.000.000 bytes).",
+      "respuesta": 20.48,
+      "tolerancia": 0.05,
+      "explicacion": "5.000 × 1024 × 4 = 20.480.000 bytes = **20,48 MB**. Los vectores ocupan poco; lo que más memoria usa suele ser el propio modelo (bge-m3: ~1,2 GB)."
+    },
+    {
+      "id": "n2-e16",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "embeddings",
+      "dificultad": 1,
+      "pregunta": "Con `bge-m3`, ¿cuál de estas frases quedará **más cerca** de *\"El wifi es gratuito\"*?",
+      "opciones": [
+        "Hay internet sin costo para los clientes.",
+        "Las propinas se reparten los lunes.",
+        "La caldera se descalcifica una vez al mes.",
+        "El Kuchen de murta es una receta del sur de Chile."
+      ],
+      "correcta": 0,
+      "explicacion": "Un embedding ubica los textos por **significado**, no por palabras repetidas: \"internet sin costo\" no comparte ninguna palabra importante con \"wifi gratuito\", pero dice lo mismo. Medido con `bge-m3`: 0.83 frente a 0.50, 0.43 y 0.25 de las otras. Esa es la gran ventaja frente a una búsqueda por palabras exactas."
+    },
+    {
+      "id": "n2-d1",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "diagnostico"
+      ],
+      "tema": "embeddings",
+      "dificultad": 1,
+      "pregunta": "¿Qué es un **embedding** de un texto?",
+      "opciones": [
+        "Una lista de números (un vector) que representa el significado del texto",
+        "Un resumen breve del texto escrito automáticamente por un LLM",
+        "La lista de palabras clave del texto ordenadas según su frecuencia",
+        "Un código único que identifica al texto, como una huella digital"
+      ],
+      "correcta": 0,
+      "explicacion": "Un embedding es un **vector** (una lista de números; con `bge-m3`, 1024) que un modelo calcula para que textos con significado parecido queden cerca. No es un resumen ni una lista de palabras. Tampoco es una huella única: dos textos distintos que dicen lo mismo reciben vectores muy parecidos, justo lo contrario de un código único."
+    },
+    {
+      "id": "n2-d2",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "diagnostico"
+      ],
+      "tema": "similitud",
+      "dificultad": 2,
+      "pregunta": "La **similitud coseno** entre dos vectores mide...",
+      "opciones": [
+        "Qué tan parecida es su dirección, sin importar el largo de cada uno",
+        "Cuántos números iguales tienen en las mismas posiciones",
+        "La distancia en línea recta entre las puntas de las dos flechas",
+        "Qué porcentaje de palabras comparten los dos textos originales"
+      ],
+      "correcta": 0,
+      "explicacion": "El coseno mide el **ángulo** entre las dos flechas: 1 si apuntan igual, 0 si son perpendiculares y -1 si son opuestas. No depende del largo. La distancia entre las puntas es otra medida (la **distancia euclidiana**), y el coseno trabaja con los números de los vectores, no con las palabras."
+    },
+    {
+      "id": "n2-d3",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "diagnostico"
+      ],
+      "tema": "limitaciones",
+      "dificultad": 2,
+      "pregunta": "Para un modelo de embeddings, *\"El local abre los domingos\"* y *\"El local no abre los domingos\"* quedan muy lejos en el mapa de significados, porque dicen lo contrario.",
+      "correcta": false,
+      "explicacion": "Falso. Los embeddings capturan sobre todo **de qué tema** habla un texto. Esas dos frases comparten casi todo (local, abrir, domingos), así que sus vectores quedan muy cerca (con `bge-m3`, similitud 0,87) aunque una niegue a la otra. La **negación** es una limitación clásica de los embeddings, junto con los números y los códigos exactos."
+    },
+    {
+      "id": "n2-q21",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "numpy",
+      "dificultad": 1,
+      "pregunta": "Calculas `m = embed(frases)` con `bge-m3` para **50 frases**. ¿Qué imprime `m.shape`?",
+      "opciones": [
+        "(1024, 50)",
+        "(50, 1024)",
+        "(50,)",
+        "(51200,)"
+      ],
+      "correcta": 1,
+      "explicacion": "Un conjunto de embeddings es una matriz (n, d): una FILA por texto (n = 50) y una COLUMNA por dimensión (d = 1024 en bge-m3). (1024, 50) sería la traspuesta; (50,) sería un solo número por frase y (51200,) todos los números aplastados en una lista."
+    },
+    {
+      "id": "n2-q22",
+      "tipo": "ordenar",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "embeddings",
+      "dificultad": 2,
+      "pregunta": "Ordena lo que pasa **dentro** de `bge-m3` desde que recibe un texto hasta que entrega su embedding.",
+      "elementos": [
+        "El tokenizador corta el texto en tokens (trozos de palabra)",
+        "Cada token se cambia por un vector sacado de una tabla",
+        "24 capas de atención ajustan cada vector mirando a los demás tokens",
+        "Queda un vector por token",
+        "El pooling junta todo en un solo vector de 1024 números"
+      ],
+      "explicacion": "Es la arquitectura Transformer (Vaswani y otros, 2017): tokens → vectores de tabla → capas de atención (contexto) → un vector por token → pooling. bge-m3 hace el pooling quedándose con el vector del token inicial [CLS]."
+    },
+    {
+      "id": "n2-q23",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "modelos",
+      "dificultad": 1,
+      "pregunta": "Si usas `nomic-embed-text` y te olvidas de poner `search_query: ` delante de las preguntas y `search_document: ` delante de los documentos, Ollama muestra un error que te avisa.",
+      "correcta": false,
+      "explicacion": "Falso. El modelo acepta cualquier texto: olvidar los prefijos NO da error, solo resultados peores (en la mini evaluación de la lección 6, nomic pasó de 53 % a 67 % en top-3 con prefijos). E5 usa 'query: ' / 'passage: ' y bge-m3 no necesita prefijos."
+    },
+    {
+      "id": "n2-q24",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "normalizacion",
+      "dificultad": 2,
+      "pregunta": "Pides el embedding de la misma frase a Ollama de dos formas: con `/api/embed` el vector mide 1,000 y con el endpoint antiguo `/api/embeddings` mide ≈ 26. El coseno entre ambos es 1,000. ¿Qué está pasando?",
+      "opciones": [
+        "`/api/embed` normaliza el vector (lo divide por su largo); el legado lo entrega tal como sale del modelo, con la misma dirección",
+        "Son dos modelos distintos y por eso no se pueden comparar",
+        "`bge-m3` normaliza siempre; el legado usa otro modelo por debajo",
+        "El legado tiene un error: un embedding nunca puede medir más de 1"
+      ],
+      "correcta": 0,
+      "explicacion": "Quien normaliza es el endpoint /api/embed, no el modelo. El coseno 1,000 dice que apuntan exactamente al mismo lado: solo cambia el largo. Por eso, si mezclas vectores de ambos endpoints y usas producto punto, los del legado 'ganan' sin razón."
+    },
+    {
+      "id": "n2-q25",
+      "tipo": "multiple_respuesta",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "embeddings",
+      "dificultad": 2,
+      "pregunta": "En la lección 2 se midió con `bge-m3` (Ollama 0.34) qué cambios **sí** mueven el vector de una frase. Marca los que lo cambiaron.",
+      "opciones": [
+        "Escribirla en minúsculas y sin el punto final",
+        "Embeberla dentro de un lote de 32 textos en vez de sola",
+        "Agregarle un espacio al final",
+        "Usar otro modelo de embeddings"
+      ],
+      "correctas": [
+        0,
+        3
+      ],
+      "explicacion": "Minúsculas y puntuación cambian los tokens, así que el vector se mueve (coseno 0,94). Otro modelo da otro mapa. En cambio, el lote y el espacio final dieron un vector idéntico (diferencia máxima 0,000000): el tokenizador trata los espacios como separadores. En otras GPU o versiones puede haber diferencias diminutas (~1e-6), por eso se compara con tolerancia."
+    },
+    {
+      "id": "n2-q26",
+      "tipo": "numerica",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "similitud",
+      "dificultad": 1,
+      "pregunta": "Calcula la **distancia Manhattan (L1)** entre los puntos `[1, 2]` y `[4, 6]` (caminando por cuadras).",
+      "respuesta": 7,
+      "tolerancia": 0.01,
+      "explicacion": "L1 = |4 − 1| + |6 − 2| = 3 + 4 = 7. La euclidiana (L2, en línea recta) sería √(3² + 4²) = 5. En ambas, menor = más parecido."
+    },
+    {
+      "id": "n2-q27",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "limitaciones",
+      "dificultad": 1,
+      "pregunta": "Un cliente escribe solo *\"cola\"* en el buscador de Nébula Café. Con `bge-m3`, \"cola\" sola dio 0,53 con \"fila de espera\", 0,48 con \"animal\" y 0,55 con \"computador\"; en cambio \"hice cola para pagar\" dio 0,77 con \"fila de espera\". ¿Qué conviene hacer?",
+      "opciones": [
+        "Cambiar a un modelo con más dimensiones",
+        "Bajar el umbral de similitud a 0,1",
+        "Nada: el modelo siempre elige el significado más común",
+        "Dar contexto a las consultas de una sola palabra (pedir una frase o completarla)"
+      ],
+      "correcta": 3,
+      "explicacion": "Es polisemia: una palabra con varios significados queda a medio camino cuando va sola; dentro de una frase el modelo la mueve hacia el sentido correcto. Más dimensiones o bajar el umbral no resuelven la ambigüedad."
+    },
+    {
+      "id": "n2-q28",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "experimentos",
+      "dificultad": 1,
+      "pregunta": "¿Para qué usan las lecciones `np.random.default_rng(42)` en vez de `np.random.default_rng()`?",
+      "opciones": [
+        "Para que los números sean más aleatorios",
+        "Porque 42 hace que los cosenos den más altos",
+        "Para que los números 'al azar' sean siempre los mismos y el experimento sea reproducible",
+        "Para que numpy use 42 dimensiones"
+      ],
+      "correcta": 2,
+      "explicacion": "La semilla fija el punto de partida del generador: misma semilla → mismos números. Así tú y el texto de la lección ven las mismas cifras. El 42 no tiene nada especial; cualquier número fijo sirve."
+    },
+    {
+      "id": "n2-q29",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "similitud",
+      "dificultad": 2,
+      "pregunta": "Dos vectores **al azar** de 1024 dimensiones dan coseno ≈ 0. Pero dos frases de Nébula **sin relación** dan ≈ 0,4 con `bge-m3`. ¿Por qué?",
+      "opciones": [
+        "Porque bge-m3 tiene un error de redondeo",
+        "Porque los embeddings reales se apiñan en un 'cono' (anisotropía): todos apuntan más o menos hacia el mismo lado",
+        "Porque todas las frases de Nébula hablan de café",
+        "Porque el coseno de vectores normalizados nunca puede bajar de 0,4"
+      ],
+      "correcta": 1,
+      "explicacion": "Es la anisotropía (Ethayarajh, 2019): los embeddings no se reparten por toda la esfera. En la lección 3, 2.000 pares al azar dieron media 0,41 con bge-m3 frente a 0,00 con vectores gaussianos. Por eso el score no es un porcentaje y cada modelo tiene su propio rango."
+    },
+    {
+      "id": "n2-q30",
+      "tipo": "numerica",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "similitud",
+      "dificultad": 1,
+      "pregunta": "Una búsqueda devuelve un coseno de **0,5**. ¿Cuántos **grados** forman las dos flechas?",
+      "respuesta": 60,
+      "tolerancia": 0.5,
+      "explicacion": "arccos(0,5) = 60°. Otras referencias: 0,9 ≈ 26°, 0,7 ≈ 46°, 0 = 90°. Pasarlo a grados ayuda a ver que incluso un buen resultado forma un ángulo abierto."
+    },
+    {
+      "id": "n2-q31",
+      "tipo": "numerica",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "similitud",
+      "dificultad": 1,
+      "pregunta": "El producto punto entre `a` y `b` vale 2 y su coseno vale 0,4. Multiplicas `b` por 3. ¿Cuánto vale ahora el **producto punto**?",
+      "respuesta": 6,
+      "tolerancia": 0.01,
+      "explicacion": "El producto punto crece con el largo: 3 · 2 = 6. El coseno sigue en 0,4 porque solo mira el ángulo, y estirar una flecha no cambia hacia dónde apunta."
+    },
+    {
+      "id": "n2-q32",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "numpy",
+      "dificultad": 1,
+      "pregunta": "¿Qué imprime este código?",
+      "codigo": "import numpy as np\nprint(0.1 + 0.2 == 0.3, np.allclose(0.1 + 0.2, 0.3))",
+      "opciones": [
+        "False True",
+        "True True",
+        "True False",
+        "False False"
+      ],
+      "correcta": 0,
+      "explicacion": "Los decimales de punto flotante (IEEE 754) no son exactos: 0.1 + 0.2 da 0.30000000000000004, así que == da False. np.allclose compara con una tolerancia pequeña y da True. Por eso los decimales se comparan con tolerancia y el coseno se recorta con np.clip antes de arccos."
+    },
+    {
+      "id": "n2-q33",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "matriz_similitud",
+      "dificultad": 2,
+      "pregunta": "`M` es una matriz de 5 documentos normalizados, forma `(5, 1024)`, y `q` es la consulta normalizada, forma `(1024,)`. ¿Qué es `M @ q`?",
+      "opciones": [
+        "Una matriz (5, 5) con la similitud de todos contra todos",
+        "Un solo número: el promedio de los cosenos",
+        "Un error, porque las formas no coinciden",
+        "Un vector de 5 números: el coseno de la consulta con cada documento"
+      ],
+      "correcta": 3,
+      "explicacion": "M @ q multiplica cada fila de M por q: 5 productos punto, que con vectores normalizados son 5 cosenos, en una sola operación. La matriz (5, 5) de todos contra todos sería M @ M.T."
+    },
+    {
+      "id": "n2-q34",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "tokens",
+      "dificultad": 2,
+      "pregunta": "Con el tokenizador de `bge-m3`, la palabra *\"Constelación\"* (la app de turnos de Nébula) se convierte en...",
+      "opciones": [
+        "Un único token, porque es una palabra en español",
+        "Un token `[UNK]` (desconocido)",
+        "Varias piezas: `▁Con` + `stel` + `ación`",
+        "Una letra por token: 12 tokens"
+      ],
+      "correcta": 2,
+      "explicacion": "bge-m3 usa SentencePiece con ~250.000 piezas: las palabras raras se arman con trozos conocidos. Por eso el modelo 'lee' Constelación por sus piezas ('stel' → estrellas) y, sola, la asocia con astronomía."
+    },
+    {
+      "id": "n2-q35",
+      "tipo": "completar",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "embeddings",
+      "dificultad": 1,
+      "pregunta": "La idea de que \"los textos que se usan en contextos parecidos tienen significados parecidos\" (Harris, 1954) se llama hipótesis ______.",
+      "respuestas_aceptadas": [
+        "distribucional",
+        "hipótesis distribucional",
+        "hipotesis distribucional",
+        "distribucional."
+      ],
+      "explicacion": "Hipótesis distribucional: es la base de todos los embeddings, desde LSA (1990) y word2vec (2013) hasta BERT (2018) y bge-m3."
+    },
+    {
+      "id": "n2-q36",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "tokens",
+      "dificultad": 3,
+      "pregunta": "Con `nomic-embed-text`, las palabras \"café\", \"cafe\" y \"CAFÉ\" producen exactamente el mismo vector.",
+      "correcta": true,
+      "explicacion": "Verdadero (diferencia máxima 0,0000 en la lección 2). Su tokenizador WordPiece de BERT 'uncased' pasa todo a minúsculas y quita las tildes antes de leer. bge-m3, en cambio, conserva mayúsculas y tildes: café/cafe da 0,94. En español importa: 'papá' ≠ 'papa'."
+    },
+    {
+      "id": "n2-q37",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "visualizacion",
+      "dificultad": 2,
+      "pregunta": "¿Qué diferencia hay entre PCA y t-SNE para dibujar embeddings en 2D?",
+      "opciones": [
+        "t-SNE conserva las distancias reales exactas y PCA no",
+        "PCA es una proyección lineal ('sombra') que siempre da el mismo dibujo; t-SNE intenta conservar los vecinos cercanos, deforma las distancias lejanas y cambia con la semilla",
+        "PCA solo funciona con 1024 dimensiones y t-SNE con 768",
+        "Ninguna: son dos nombres para la misma técnica"
+      ],
+      "correcta": 1,
+      "explicacion": "Ninguna proyección a 2D conserva las distancias reales. PCA (1901) es lineal y reproducible; t-SNE (2008) y UMAP (2018) priorizan los vecindarios locales. Sirven para intuir, nunca para medir."
+    },
+    {
+      "id": "n2-q38",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "embeddings",
+      "dificultad": 3,
+      "pregunta": "Calculas `embed('rey') − embed('hombre') + embed('mujer')` con `bge-m3` y buscas el más parecido entre reina, princesa, mujer, rey y castillo. Según la lección 5, ¿qué pasa?",
+      "opciones": [
+        "Gana 'rey' (0,72), y 'reina' queda casi empatada con 'mujer' (≈ 0,69): el truco de word2vec no funciona bien en modelos de frases",
+        "Gana 'reina' con mucha diferencia, igual que en word2vec",
+        "Gana 'castillo'",
+        "Da error porque no se pueden restar embeddings"
+      ],
+      "correcta": 0,
+      "explicacion": "word2vec (2013) daba un vector fijo por palabra y era famoso por esa analogía. bge-m3 es contextual y está entrenado para comparar frases, no para aritmética de palabras: suele 'ganar' la palabra de entrada."
+    },
+    {
+      "id": "n2-q39",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "entrenamiento",
+      "dificultad": 2,
+      "pregunta": "En el entrenamiento contrastivo, ¿qué pasa si solo premias que los pares positivos queden cerca y **quitas los negativos**?",
+      "opciones": [
+        "El modelo aprende más rápido y mejor",
+        "Los sinónimos quedan lejos entre sí",
+        "No cambia nada: los negativos son opcionales",
+        "Existe un atajo 'perfecto': poner todos los textos en el mismo punto (colapso), y el mapa no sirve"
+      ],
+      "correcta": 3,
+      "explicacion": "Sin negativos nada obliga a separar lo distinto. En la lección 7, la solución 'todo en un punto' obtiene la mejor pérdida posible (−1,000). Los negativos (sobre todo los difíciles) son los que fuerzan a separar."
+    },
+    {
+      "id": "n2-q40",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "vectores",
+      "dificultad": 1,
+      "pregunta": "La palabra *vector* viene del latín *vehere*. ¿Qué significa y por qué encaja?",
+      "opciones": [
+        "'Número': un vector es un número grande",
+        "'Ver': los vectores sirven para dibujar",
+        "'Transportar': un vector 'lleva' de un punto a otro, como una flecha",
+        "'Lista': un vector es una lista de palabras"
+      ],
+      "correcta": 2,
+      "explicacion": "Vehere = transportar, llevar. Las coordenadas para ubicar puntos con números vienen de Descartes (1637); de ahí 'coordenadas cartesianas'."
+    },
+    {
+      "id": "n2-e17",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "modelos",
+      "dificultad": 2,
+      "pregunta": "Un compañero dice: *\"bge-m3 (1024) es mejor que nomic-embed-text (768) porque más dimensiones permiten matices más finos\"*. ¿Cuál es la explicación correcta?",
+      "opciones": [
+        "Tiene razón: cada dimensión extra agrega un matiz de significado con nombre propio",
+        "La dimensión es el ancho de la última capa heredado del modelo base (XLM-R-large 1024, BERT-base 768); no mide calidad. La calidad depende del entrenamiento y la velocidad sobre todo de los parámetros (~568 M vs ~137 M)",
+        "Al revés: menos dimensiones siempre dan mejores resultados porque hay menos ruido",
+        "La dimensión solo cambia la velocidad; la memoria es la misma"
+      ],
+      "correcta": 1,
+      "explicacion": "La dimensión (hidden size) se hereda del modelo base. En la lección 6, qwen3-embedding (2560 dims) acertó igual que bge-m3 (1024): 80 % top-1. bge-m3 gana a nomic en español por su entrenamiento multilingüe, no por tener 256 números más. La dimensión sí cambia la memoria por vector (n × d × 4 bytes)."
+    },
+    {
+      "id": "n2-e18",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "embeddings",
+      "dificultad": 3,
+      "pregunta": "Embebes el trozo *\"Se admiten perros. El wifi es gratis.\"* entero y, por otro lado, cada frase por separado. Contra la pregunta *\"¿hay wifi?\"*, el trozo entero da 0,737 y la frase *\"El wifi es gratis.\"* sola da 0,803. ¿Qué concluyes?",
+      "opciones": [
+        "El pooling junta los dos temas en un vector 'a medio camino'; trozos de un solo tema responden mejor, por eso se trocea (nivel 4)",
+        "El trozo entero es mejor porque tiene más información",
+        "bge-m3 no sabe leer textos de dos frases",
+        "La diferencia es un error de redondeo: son iguales"
+      ],
+      "correcta": 0,
+      "explicacion": "El modelo da un vector por token y el pooling (CLS en bge-m3, promedio en nomic) los junta en uno. Si el texto mezcla temas, el vector queda entre ambos y pierde contra la frase específica. Además, el embedding del texto no es el promedio de sus frases (coseno 0,944 entre ambos)."
+    },
+    {
+      "id": "n2-e19",
+      "tipo": "numerica",
+      "uso": [
+        "examen"
+      ],
+      "tema": "evaluacion",
+      "dificultad": 2,
+      "pregunta": "En una mini evaluación de **20 preguntas**, la frase correcta quedó 1.ª en 14, 2.ª en 3, 3.ª en 1 y más abajo en 2. ¿Cuál es el **top-3** en porcentaje?",
+      "respuesta": 90,
+      "tolerancia": 0.5,
+      "explicacion": "Top-3 = preguntas con la correcta en el puesto 3 o mejor = 14 + 3 + 1 = 18 de 20 = 90 %. El top-1 sería 14/20 = 70 %."
+    },
+    {
+      "id": "n2-e20",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "modelos",
+      "dificultad": 3,
+      "pregunta": "El índice tiene vectores de `bge-m3` (1024) y las consultas llegan con `nomic-embed-text` (768). Para evitar el error de dimensiones, alguien recorta los vectores guardados a sus primeros 768 números. ¿Qué pasa?",
+      "opciones": [
+        "Funciona casi igual de bien, porque las primeras 768 dimensiones son las más importantes",
+        "Funciona perfecto si después se renormaliza",
+        "Python lanza un error al comparar",
+        "Las cuentas funcionan sin error, pero la búsqueda queda al nivel del azar: la misma frase en ambos modelos da coseno ≈ 0"
+      ],
+      "correcta": 3,
+      "explicacion": "Cada modelo inventa su propio sistema de coordenadas: la dimensión 37 de bge-m3 no significa lo mismo que la 37 de nomic. En la lección 3, la misma frase en ambos dio coseno ≈ 0 y el top-3 acertó 0 de 4. Renormalizar arregla el largo, no el mapa. Es el error más peligroso: silencioso."
+    },
+    {
+      "id": "n2-e21",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "normalizacion",
+      "dificultad": 2,
+      "pregunta": "Para ahorrar memoria truncas los embeddings normalizados de `bge-m3` a 256 dimensiones y sigues buscando con **producto punto**. ¿Qué problema aparece?",
+      "opciones": [
+        "Ninguno: si estaban normalizados, siguen normalizados",
+        "El producto punto da error con 256 dimensiones",
+        "Los vectores recortados ya no miden 1 (≈ 0,5) y cada uno mide distinto: el producto punto deja de ser el coseno; hay que renormalizar",
+        "Los vectores pasan a medir 4 veces más"
+      ],
+      "correcta": 2,
+      "explicacion": "Normalizar es dividir por el largo de los 1024 números; al quitar números el largo baja (en la lección 3, 0,48). Lo mismo al promediar dos vectores (≈ 0,8). Tras truncar o promediar, renormaliza antes de usar producto punto."
+    },
+    {
+      "id": "n2-e22",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "examen"
+      ],
+      "tema": "modelos",
+      "dificultad": 2,
+      "pregunta": "`qwen3-embedding:4b` tiene 2560 dimensiones y unos 4.000 millones de parámetros, así que en la mini evaluación de Nébula Café debe acertar claramente más que `bge-m3` (1024 dimensiones, ~568 millones).",
+      "correcta": false,
+      "explicacion": "Falso: en la lección 6 ambos acertaron 80 % top-1 y 87 % top-3. Más dimensiones o parámetros no garantizan mejor búsqueda; manda el entrenamiento (qué pares, qué idiomas). Además qwen3-embedding es un decoder adaptado (usa el último token) y es mucho más pesado."
+    },
+    {
+      "id": "n2-e23",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "limitaciones",
+      "dificultad": 2,
+      "pregunta": "Con `bge-m3`, *\"El perro mordió al hombre\"* vs *\"El hombre mordió al perro\"* da 0,97 (y vs una frase de otro tema, 0,42). ¿Por qué?",
+      "opciones": [
+        "Porque bge-m3 ordena las palabras alfabéticamente antes de leerlas",
+        "Porque el pooling comprime toda la frase en un vector y pierde la estructura (quién hizo qué); las dos frases tienen los mismos tokens",
+        "Porque 'perro' y 'hombre' son sinónimos para el modelo",
+        "Porque el coseno de frases cortas siempre da 0,97"
+      ],
+      "correcta": 1,
+      "explicacion": "El embedding resume el texto en un vector de tamaño fijo; el orden y quién es el sujeto pesan poco. Lo mismo pasa con fechas (14 vs 4 de marzo: 0,95). Para detalles exactos hacen falta filtros, palabras clave o que el LLM lea el texto."
+    },
+    {
+      "id": "n2-e24",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "visualizacion",
+      "dificultad": 3,
+      "pregunta": "Haces PCA con todas las componentes sobre 112 frases de Nébula y ves que 20 componentes explican el 50 % de la variación. ¿Qué indica?",
+      "opciones": [
+        "Que los embeddings de este corpus viven en un subespacio mucho menor que 1024 (dimensión efectiva), lo que explica por qué comprimir puede funcionar; hay que medirlo en cada caso",
+        "Que bge-m3 desperdicia 1004 dimensiones y se pueden borrar sin perder nada",
+        "Que el modelo está mal entrenado",
+        "Que con 2 componentes se conserva el 50 % de las búsquedas"
+      ],
+      "correcta": 0,
+      "explicacion": "Pocas direcciones concentran mucha variación: es la dimensión efectiva. Ojo: con N frases no puede haber más de N componentes, y el 50 % de varianza no es el 50 % de búsquedas correctas. Por eso comprimir (nivel 3/6) se valida midiendo."
+    },
+    {
+      "id": "n2-e25",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "embeddings",
+      "dificultad": 1,
+      "pregunta": "¿Dónde puedes leer la dimensión de los vectores de un modelo antes de calcular ningún embedding?",
+      "opciones": [
+        "En el nombre del modelo: bge-m3 significa 3 dimensiones",
+        "No se puede saber: cambia según el largo del texto",
+        "En el archivo .env del curso",
+        "En `ollama show bge-m3` (línea `embedding length`), o con `cliente.show(...)` en Python"
+      ],
+      "correcta": 3,
+      "explicacion": "La dimensión viene dentro del archivo del modelo. `ollama show` también muestra las capas (block_count = 24 en bge-m3) y los parámetros. Por debajo, comun.embed llama al endpoint /api/embed, y len(vector) siempre coincide con embedding_length."
+    },
+    {
+      "id": "n2-e26",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "limitaciones",
+      "dificultad": 2,
+      "pregunta": "Un barista escribe solo *\"Constelación\"* y la búsqueda devuelve primero la frase correcta, pero con un margen de apenas 0,10 sobre un texto de astronomía. Con *\"¿Cómo pido un cambio de turno en Constelación?\"* el margen sube a 0,38. ¿Qué explica la diferencia?",
+      "opciones": [
+        "El modelo no conoce la letra ó",
+        "La consulta larga tiene más dimensiones",
+        "El modelo arma la palabra rara con piezas (Con + stel + ación) y la interpreta por su significado común (astronomía); el contexto de la frase resuelve la duda",
+        "El margen no importa: lo único que cuenta es quién quedó primero"
+      ],
+      "correcta": 2,
+      "explicacion": "Palabras raras o nombres propios se entienden por sus piezas y por el contexto. Un margen chico significa que el modelo duda: con otro texto de astronomía el resultado podría darse vuelta. Solución práctica: dar contexto o búsqueda por palabra exacta (nivel 5)."
+    },
+    {
+      "id": "n2-e27",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "limitaciones",
+      "dificultad": 2,
+      "pregunta": "En la lección 5, *\"Es barista.\"* y *\"Es gerente.\"* quedaron más cerca de \"hombre\" que de \"mujer\" con `bge-m3`. ¿Cómo se interpreta?",
+      "opciones": [
+        "Es imposible: un modelo matemático no puede tener sesgos",
+        "El modelo aprendió asociaciones de sus textos de entrenamiento (sesgos); se miden comparando similitudes entre grupos de palabras, como en las pruebas WEAT",
+        "Significa que en Nébula Café solo trabajan hombres",
+        "Es un error de redondeo de float32"
+      ],
+      "correcta": 1,
+      "explicacion": "Los embeddings reflejan las asociaciones de los textos con que se entrenaron. Las palabras con género gramatical (enfermera/enfermero) arrastran la mayor parte de la diferencia; lo revelador son las palabras sin género. Esto afecta qué documentos se recuperan para quién."
+    },
+    {
+      "id": "n2-e28",
+      "tipo": "multiple_respuesta",
+      "uso": [
+        "examen"
+      ],
+      "tema": "modelos",
+      "dificultad": 2,
+      "pregunta": "Vas a comparar `nomic-embed-text` con `bge-m3` en una mini evaluación para elegir el modelo de la Mesa Nébula. ¿Qué debes hacer para que la comparación sea justa? Marca todas las correctas.",
+      "opciones": [
+        "Usar con nomic los prefijos `search_query: ` en las preguntas y `search_document: ` en los documentos",
+        "Usar el mismo set de preguntas y las mismas frases candidatas para ambos modelos",
+        "Comparar el valor absoluto del coseno (por ejemplo, 'nomic da 0,7 y bge-m3 0,6, entonces nomic es mejor')",
+        "Medir top-1 y top-3 en vez de mirar un solo ejemplo"
+      ],
+      "correctas": [
+        0,
+        1,
+        3
+      ],
+      "explicacion": "Sin prefijos nomic rinde menos sin avisar; con la misma vara (mismo set) y métricas de acierto (top-k) la comparación es justa. Los valores absolutos no se comparan entre modelos: cada uno tiene su propio rango (anisotropía)."
+    },
+    {
+      "id": "n2-e29",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "experimentos",
+      "dificultad": 2,
+      "pregunta": "En 2.000 pares al azar de frases de Nébula, `bge-m3` da coseno medio 0,41 con desviación estándar 0,07. ¿Entre qué valores cae aproximadamente casi todo (media ± 2 desviaciones)?",
+      "opciones": [
+        "Entre 0,27 y 0,55",
+        "Entre 0,34 y 0,48",
+        "Entre 0 y 1",
+        "Entre 0,41 y 0,55"
+      ],
+      "correcta": 0,
+      "explicacion": "0,41 − 2·0,07 = 0,27 y 0,41 + 2·0,07 = 0,55. ±1 desviación (0,34-0,48) deja fuera cerca de un tercio de los pares. Esto sirve para leer un score: un 0,45 está dentro de lo 'normal sin relación' para bge-m3."
+    },
+    {
+      "id": "n2-e30",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "similitud",
+      "dificultad": 3,
+      "pregunta": "Para decidir si un documento \"está relacionado\" con la pregunta, un compañero usa la regla *\"coseno > 0,3 = relacionado\"* con `bge-m3`. ¿Qué problema tiene?",
+      "opciones": [
+        "Ninguno: 0,3 es un umbral universal para todos los modelos",
+        "El coseno de bge-m3 nunca supera 0,3",
+        "El umbral debería ser 0,3 grados, no 0,3 de coseno",
+        "Casi cualquier par de textos supera 0,3 en bge-m3 (al azar dan ≈ 0,3-0,55 por la anisotropía), así que todo parecerá relacionado; el umbral debe calibrarse con datos de ese modelo"
+      ],
+      "correcta": 3,
+      "explicacion": "En la lección 3, el percentil 5 de pares al azar fue ≈ 0,31: el 95 % de los pares sin relación supera 0,3. Los umbrales dependen del modelo y se calibran midiendo (lo harás en el nivel 5)."
+    }
+  ]
+}

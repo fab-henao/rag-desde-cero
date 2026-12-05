@@ -1,0 +1,62 @@
+/* Estación #mapa · experimentos "🔎 Profundizar" (paneles 09–17). Prefijo mx-. */
+
+.mx-seccion { border-top: 1px dashed var(--borde-2); padding-top: 18px; margin-top: 6px; }
+.mx-seccion-titulo { font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: 0.12em; color: var(--c-vector); }
+.mx-seccion p { margin: 6px 0 0; color: var(--texto-2); font-size: 13.5px; max-width: 900px; }
+
+.mx-etiqueta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.mx-etiqueta span { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--borde-2); color: var(--texto-2); }
+.mx-etiqueta .mx-lupa { color: var(--c-vector); border-color: rgba(34, 211, 238, 0.45); background: var(--c-vector-10); font-weight: 700; }
+.mx-cerrado { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.mx-cerrado p { margin: 0; flex: 1 1 320px; font-size: 13.5px; }
+.mx-oculto-hasta-predecir { display: none; }
+.mx-zona > * + * { margin-top: 12px; }
+.mx-zona .tres-tiempos { margin-top: 12px; }
+
+.mx-controles { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 18px; margin: 12px 0; padding: 10px 12px; border: 1px solid var(--borde); border-radius: var(--r, 6px); background: var(--fondo-2); }
+.mx-controles select { background: var(--panel); color: var(--texto); border: 1px solid var(--borde-2); border-radius: 4px; padding: 5px 8px; font-size: 13px; max-width: 100%; }
+.mx-controles .btn.activo { border-color: var(--c-vector); color: var(--c-vector); background: var(--c-vector-10); }
+.mx-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+
+.mx-grid-2 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; margin-top: 12px; }
+@media (max-width: 1000px) { .mx-grid-2 { grid-template-columns: minmax(0, 1fr); } }
+.mx-dos-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 520px) { .mx-dos-col { grid-template-columns: minmax(0, 1fr); } }
+
+.mx-cifras { display: flex; flex-wrap: wrap; gap: 8px; }
+.mx-cifra { flex: 1 1 130px; min-width: 0; border: 1px solid var(--borde); border-radius: 6px; padding: 8px 10px; background: var(--fondo-2); display: flex; flex-direction: column; gap: 2px; }
+.mx-cifra-etq { font-size: 11px; color: var(--texto-2); text-transform: uppercase; letter-spacing: 0.05em; }
+.mx-cifra b { font-family: var(--mono); font-size: 18px; color: var(--texto); }
+.mx-cifra small { font-size: 11px; color: var(--texto-3); }
+
+.mx-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.mx-lista li { display: grid; grid-template-columns: 30px 10px minmax(0, 1fr) auto auto; align-items: center; gap: 6px; font-size: 12.5px; padding: 3px 6px; border-radius: 4px; background: var(--fondo-2); border: 1px solid transparent; cursor: default; }
+.mx-lista li[onclick], .mx-lista li:hover { border-color: var(--borde-2); }
+.mx-lista .p { font-family: var(--mono); color: var(--texto-3); font-size: 11px; }
+.mx-lista .e { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-lista .s { font-family: var(--mono); font-size: 11.5px; color: var(--texto-2); }
+.mx-lista li.mx-inyectado { border-color: rgba(255, 93, 93, 0.55); background: var(--c-error-10); }
+.mx-muestra { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+.mx-mov { font-family: var(--mono); font-size: 11px; color: var(--texto-3); }
+.mx-mov.sube { color: var(--c-top); }
+.mx-mov.baja { color: var(--c-error); }
+
+.mx-mini-lista { margin: 4px 0 0; padding-left: 16px; font-size: 12px; display: grid; gap: 2px; }
+.mx-tabla-mini { font-size: 11.5px; }
+.mx-tabla-mini td, .mx-tabla-mini th { padding: 3px 6px; }
+
+.mx-apilada { display: flex; height: 12px; min-width: 90px; border-radius: 3px; overflow: hidden; background: var(--borde); }
+.mx-apilada > div { height: 100%; }
+
+.mx-svg { width: 100%; height: auto; display: block; }
+.mx-svg text { font-family: var(--mono); }
+
+.mx-bloque { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--borde); }
+.mx-enlace { margin-top: 8px; }
+
+.palabra-bm25.mx-tipeo { border-color: rgba(255, 93, 93, 0.7); }
+.mx-letra-mal { color: var(--c-error); text-decoration: underline wavy var(--c-error); }
+
+.mx-detalles summary { cursor: pointer; font-size: 12.5px; color: var(--c-vector); margin: 6px 0; }
+.mx-hub-texto { font-size: 12.5px; margin: 6px 0; padding: 6px 8px; border-left: 2px solid var(--c-consulta); background: var(--fondo-2); }

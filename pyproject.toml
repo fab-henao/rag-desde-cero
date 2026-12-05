@@ -1,0 +1,32 @@
+[project]
+name = "rag-desde-cero"
+version = "0.2.0"
+description = "Curso práctico por niveles en local: embeddings, bases de datos vectoriales y RAG con Ollama + Qdrant"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "ollama>=0.4",          # cliente Python para hablar con Ollama (IA local)
+    "qdrant-client>=1.12",  # cliente de la base de datos vectorial Qdrant
+    "numpy>=1.26",          # vectores y álgebra lineal
+    "scikit-learn>=1.4",    # PCA para visualizar embeddings
+    "matplotlib>=3.8",      # gráficos
+    "rank-bm25>=0.2.2",     # búsqueda por palabras clave (BM25) para búsqueda híbrida
+    "pypdf>=4.0",           # leer PDFs
+    "streamlit>=1.40",      # interfaz web de la app final
+    "python-dotenv>=1.0",   # leer la configuración de .env
+    "rich>=13.7",           # interfaz bonita en la terminal para quizzes y exámenes
+    "ipykernel>=6.29",      # ejecutar las lecciones celda a celda en VS Code
+    "fastapi>=0.115",       # servidor del laboratorio visual
+    "uvicorn>=0.30",        # ejecuta el servidor web
+    "tokenizers>=0.20",     # ver los tokens reales de bge-m3
+]
+
+[project.scripts]
+curso = "curso.cli:main"
+laboratorio = "laboratorio.servidor:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["comun", "curso", "laboratorio"]

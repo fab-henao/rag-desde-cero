@@ -1,0 +1,941 @@
+{
+  "nivel": 0,
+  "preguntas": [
+    {
+      "id": "n0-q01",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "vision_general",
+      "dificultad": 1,
+      "pregunta": "Al final del curso construirás un asistente que responde preguntas sobre los documentos de Nébula Café. ¿Qué papel cumple **Qdrant** en ese sistema?",
+      "opciones": [
+        "Guarda los trozos de los documentos y busca los más parecidos a la pregunta",
+        "Redacta la respuesta final en español a partir de los trozos encontrados",
+        "Descarga los modelos de IA desde internet y los deja listos en tu disco",
+        "Ejecuta el código Python de las lecciones dentro de un contenedor"
+      ],
+      "correcta": 0,
+      "explicacion": "Qdrant es la **base de datos vectorial**: guarda los trozos de los documentos (convertidos en números) y busca los más parecidos a cada pregunta. Quien redacta es el LLM (gemma3:4b, en Ollama); quien descarga modelos es `ollama pull`; y el código lo ejecuta Python."
+    },
+    {
+      "id": "n0-q02",
+      "tipo": "numerica",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "ollama",
+      "dificultad": 1,
+      "pregunta": "¿En qué **puerto** de tu computador escucha la API de Ollama por defecto? (escribe solo el número)",
+      "respuesta": 11434,
+      "tolerancia": 0,
+      "explicacion": "Ollama atiende en `http://localhost:11434`. El 6333 es de Qdrant (API REST y panel) y el 6334 es la API gRPC de Qdrant."
+    },
+    {
+      "id": "n0-q03",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "docker",
+      "dificultad": 1,
+      "pregunta": "En Docker, un **contenedor** es la 'receta' fija a partir de la cual se crean las imágenes.",
+      "correcta": false,
+      "explicacion": "Es al revés: la **imagen** es la receta (por ejemplo `qdrant/qdrant:latest`) y el **contenedor** es lo que está funcionando, creado a partir de esa imagen. De una imagen puedes crear varios contenedores, como de una receta salen muchas tazas."
+    },
+    {
+      "id": "n0-q04",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "docker",
+      "dificultad": 1,
+      "pregunta": "En la carpeta del proyecto ejecutas `docker compose up -d`. ¿Qué hace?",
+      "opciones": [
+        "Crea y arranca en segundo plano los servicios de docker-compose.yml (aquí, Qdrant)",
+        "Descarga e instala Docker Desktop y después arranca los servicios del proyecto",
+        "Arranca los servicios y deja la terminal ocupada mostrando sus logs hasta pulsar Ctrl+C",
+        "Detiene y elimina los contenedores del proyecto para empezar desde cero"
+      ],
+      "correcta": 0,
+      "explicacion": "`up` crea y arranca los servicios del `docker-compose.yml`; `-d` (*detached*) los deja en segundo plano y te devuelve la terminal. Sin `-d` la terminal queda mostrando los logs. Detener y eliminar contenedores es `docker compose down`."
+    },
+    {
+      "id": "n0-q05",
+      "tipo": "completar",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "terminal_uv",
+      "dificultad": 1,
+      "pregunta": "Completa el comando para ejecutar un archivo con el Python del entorno `.venv` del proyecto, sin activarlo a mano:\n\n`uv ____ python archivo.py`",
+      "respuestas_aceptadas": [
+        "run"
+      ],
+      "explicacion": "`uv run` ejecuta el comando dentro del entorno del proyecto (y lo sincroniza si hace falta). Por eso en el curso siempre escribimos `uv run python ...` o `uv run curso ...`."
+    },
+    {
+      "id": "n0-q06",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "ollama",
+      "dificultad": 1,
+      "pregunta": "Tienes que volver a ejecutar `ollama pull gemma3:4b` cada vez que enciendes el computador, porque los modelos se borran al apagarlo.",
+      "correcta": false,
+      "explicacion": "Falso. `ollama pull` **descarga** el modelo una sola vez y lo deja guardado en tu disco (lo ves con `ollama list`). Al apagar el PC solo se vacía la **memoria**: la primera vez que vuelvas a usar el modelo, Ollama lo carga del disco a la memoria (eso es el `load_duration`), sin descargar nada de internet."
+    },
+    {
+      "id": "n0-q07",
+      "tipo": "multiple_respuesta",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "vscode",
+      "dificultad": 2,
+      "pregunta": "¿Qué necesitas para ejecutar las lecciones del curso **celda a celda** en VS Code? (marca todas las necesarias)",
+      "opciones": [
+        "La extensión Python",
+        "La extensión Jupyter",
+        "Elegir como intérprete/kernel el Python de la carpeta .venv",
+        "Convertir cada lección a un cuaderno .ipynb a mano",
+        "Una suscripción de pago a un asistente de código"
+      ],
+      "correctas": [
+        0,
+        1,
+        2
+      ],
+      "explicacion": "Las lecciones son archivos `.py` con marcas `# %%`. Con las extensiones **Python** y **Jupyter**, VS Code muestra **Run Cell** encima de cada celda. El kernel debe ser el Python de `.venv`, que es el que tiene las librerías del curso. No hace falta convertir a `.ipynb` ni pagar nada."
+    },
+    {
+      "id": "n0-q08",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "ollama",
+      "dificultad": 2,
+      "pregunta": "¿Qué diferencia hay entre `ollama list` y `ollama ps`?",
+      "opciones": [
+        "list: los modelos descargados en tu disco; ps: los cargados ahora en memoria",
+        "list: los modelos cargados ahora en memoria; ps: los descargados en tu disco",
+        "list: los modelos disponibles en internet; ps: los que ya descargaste",
+        "Son sinónimos: ps es solo el nombre corto de list, muestran lo mismo"
+      ],
+      "correcta": 0,
+      "explicacion": "`list` = lo que tienes guardado en disco. `ps` = lo que está cargado en memoria ahora mismo (y si va en la GPU). Tras usar un modelo, Ollama lo mantiene cargado unos minutos para que la siguiente pregunta sea rápida. Los modelos disponibles en internet se buscan en la web de Ollama, no con `list`."
+    },
+    {
+      "id": "n0-q09",
+      "tipo": "numerica",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "ollama",
+      "dificultad": 2,
+      "pregunta": "Una respuesta de Ollama trae `eval_count = 240` y `eval_duration = 4000000000` (en nanosegundos). ¿Cuántos **tokens por segundo** generó el modelo?",
+      "respuesta": 60,
+      "tolerancia": 0.5,
+      "explicacion": "Primero pasa la duración a segundos: 4.000.000.000 ns ÷ 1.000.000.000 = 4 s. Luego divide: 240 tokens ÷ 4 s = **60 tokens/s**."
+    },
+    {
+      "id": "n0-q10",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "ollama",
+      "dificultad": 2,
+      "pregunta": "En el curso tienes dos modelos en Ollama: `bge-m3` y `gemma3:4b`. ¿Cuál es el trabajo de cada uno?",
+      "opciones": [
+        "bge-m3 convierte texto en números (embeddings); gemma3:4b redacta las respuestas (LLM)",
+        "bge-m3 redacta las respuestas (LLM); gemma3:4b convierte texto en números (embeddings)",
+        "Los dos redactan respuestas; bge-m3 queda de respaldo por si gemma3:4b falla o se cuelga",
+        "bge-m3 es la base de datos que guarda los documentos; gemma3:4b busca dentro de ella"
+      ],
+      "correcta": 0,
+      "explicacion": "`bge-m3` es un modelo de **embeddings** (texto → vector de números; lo verás en el nivel 2). `gemma3:4b` es el **LLM** que escribe las respuestas (nivel 1). La base de datos es Qdrant, que no es un modelo."
+    },
+    {
+      "id": "n0-q11",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "ollama",
+      "dificultad": 2,
+      "pregunta": "Si `ollama list` muestra `bge-m3:latest` y tu código pide el modelo `bge-m3`, Ollama lo encuentra, porque cuando no escribes etiqueta se asume `:latest`.",
+      "correcta": true,
+      "explicacion": "Los nombres de modelo tienen la forma `nombre:etiqueta`. Si omites la etiqueta, Ollama usa `latest`. Ojo: `gemma3` (= `gemma3:latest`) **no** es lo mismo que `gemma3:4b`."
+    },
+    {
+      "id": "n0-q12",
+      "tipo": "ordenar",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "docker",
+      "dificultad": 2,
+      "pregunta": "Encendiste el computador y quieres trabajar en el curso. Ordena los pasos para dejar listo Qdrant:",
+      "elementos": [
+        "Abrir Docker Desktop y esperar a que indique que el motor está funcionando (Engine running)",
+        "Ejecutar `docker compose up -d` en la carpeta del proyecto",
+        "Comprobar con `docker compose ps` que el contenedor qdrant está en marcha",
+        "Ejecutar la lección 01_verificar_entorno.py y ver todo en ✅"
+      ],
+      "explicacion": "Sin Docker Desktop encendido, `docker compose` no puede hacer nada (error del *pipe* de Docker). Luego levantas el servicio, confirmas que está corriendo y por último compruebas todo el laboratorio de una vez."
+    },
+    {
+      "id": "n0-q13",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "docker",
+      "dificultad": 2,
+      "pregunta": "Ejecutas `docker compose down` y después `docker compose up -d`. ¿Qué pasa con las colecciones que tenías en Qdrant?",
+      "opciones": [
+        "Siguen ahí: viven en el volumen qdrant_data, que down no borra",
+        "Se pierden siempre: down borra todo lo relacionado con el proyecto",
+        "Se pierden porque la imagen se vuelve a descargar desde cero",
+        "Quedan guardadas dentro de la carpeta de OneDrive del proyecto"
+      ],
+      "correcta": 0,
+      "explicacion": "`down` elimina los **contenedores**, pero no los **volúmenes** (salvo que añadas `-v`). Los datos de Qdrant están en el volumen `qdrant_data`, que Docker guarda fuera de la carpeta del proyecto (a propósito, fuera de OneDrive)."
+    },
+    {
+      "id": "n0-q14",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "problemas",
+      "dificultad": 2,
+      "pregunta": "Al ejecutar una lección aparece:\n\n`ollama._types.ResponseError: model 'gemma3:4b' not found (status code: 404)`\n\n¿Qué haces?",
+      "opciones": [
+        "Ejecutar `ollama pull gemma3:4b`",
+        "Reiniciar Docker Desktop y esperar a que diga *Engine running*",
+        "Ejecutar `docker compose up -d` en la carpeta del proyecto",
+        "Reinstalar las librerías del curso con `uv sync`"
+      ],
+      "correcta": 0,
+      "explicacion": "El mensaje viene de Ollama (que sí está encendido: te respondió con un 404) y dice que ese modelo no está descargado. Se arregla con `ollama pull gemma3:4b`. Docker solo afecta a Qdrant, y `uv sync` instala librerías de Python, no modelos."
+    },
+    {
+      "id": "n0-q15",
+      "tipo": "completar",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "docker",
+      "dificultad": 1,
+      "pregunta": "Completa la dirección del panel web de Qdrant:\n\n`http://localhost:6333/________`",
+      "respuestas_aceptadas": [
+        "dashboard",
+        "/dashboard"
+      ],
+      "explicacion": "El panel está en `http://localhost:6333/dashboard`. Ahí puedes ver tus colecciones y cuántos puntos tiene cada una."
+    },
+    {
+      "id": "n0-q16",
+      "tipo": "multiple_respuesta",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "problemas",
+      "dificultad": 3,
+      "pregunta": "Al consultar `http://localhost:6333/collections` desde Python ves:\n\n`URLError: <urlopen error [WinError 10061] No se puede establecer una conexión ya que el equipo de destino denegó expresamente dicha conexión>`\n\n¿Qué causas son posibles? (marca todas)",
+      "opciones": [
+        "Docker Desktop está cerrado",
+        "El contenedor de Qdrant está detenido (no se hizo docker compose up -d)",
+        "Falta descargar el modelo gemma3:4b",
+        "Ollama está apagado",
+        "La colección que buscas no existe"
+      ],
+      "correctas": [
+        0,
+        1
+      ],
+      "explicacion": "'Conexión rechazada' significa que **nadie escucha** en el puerto 6333: o Docker Desktop está cerrado (y con él el contenedor) o el contenedor no está corriendo. El modelo y Ollama no influyen en el puerto 6333. Y si la colección no existiera, Qdrant sí contestaría, con un **404**."
+    },
+    {
+      "id": "n0-q17",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "problemas",
+      "dificultad": 3,
+      "pregunta": "Escribes `ollama serve` en PowerShell y obtienes:\n\n`Error: listen tcp 127.0.0.1:11434: bind: Only one usage of each socket address (protocol/network address/port) is normally permitted.`\n\n¿Qué significa?",
+      "opciones": [
+        "Ollama ya está corriendo y ocupa ese puerto: no necesitas `ollama serve`",
+        "Ollama está dañado: hay que desinstalarlo y volver a instalarlo",
+        "Qdrant ocupa el puerto 11434 y hay que detener su contenedor",
+        "Falta descargar bge-m3 y por eso el servidor no puede arrancar"
+      ],
+      "correcta": 0,
+      "explicacion": "El puerto 11434 ya está ocupado... ¡por el propio Ollama! En Windows, la aplicación de Ollama arranca el servidor sola. Compruébalo con `ollama list` o abriendo `http://localhost:11434/api/version`. Qdrant usa el 6333, no el 11434."
+    },
+    {
+      "id": "n0-q18",
+      "tipo": "numerica",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "problemas",
+      "dificultad": 3,
+      "pregunta": "¿Qué imprime este código?",
+      "codigo": "instalados = [\"bge-m3:latest\", \"llama3.1:8b\"]\nrequeridos = [\"bge-m3\", \"gemma3:4b\"]\nfaltan = [m for m in requeridos if m not in instalados]\nprint(len(faltan))",
+      "respuesta": 2,
+      "tolerancia": 0,
+      "explicacion": "Imprime **2**. La comparación es de texto exacto: `\"bge-m3\"` no es igual a `\"bge-m3:latest\"`, así que lo da por faltante aunque esté instalado (y `gemma3:4b` sí falta de verdad). Por eso en el ejercicio 0.1 normalizas los nombres con `:latest` antes de comparar."
+    },
+    {
+      "id": "n0-q19",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "terminal_uv",
+      "dificultad": 1,
+      "pregunta": "En PowerShell, la tecla **Tab** autocompleta nombres de carpetas y archivos, y la **flecha ↑** recupera el comando anterior.",
+      "correcta": true,
+      "explicacion": "Dos atajos que te ahorran mucho tecleo y errores de escritura. Otro útil: **Ctrl+C** corta un comando que se quedó corriendo."
+    },
+    {
+      "id": "n0-q20",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "problemas",
+      "dificultad": 3,
+      "pregunta": "`uv sync` falla con:\n\n`error: failed to remove file ...\\.venv\\Lib\\site-packages\\numpy\\...: Acceso denegado. (os error 5)`\n\nEl proyecto está dentro de OneDrive y tienes VS Code abierto. ¿Cuál es la explicación más probable?",
+      "opciones": [
+        "OneDrive o un kernel de VS Code tienen ese archivo bloqueado mientras uv lo reemplaza",
+        "La versión de numpy que pide pyproject.toml no existe y uv no puede descargarla",
+        "Tu usuario de Windows necesita permisos de administrador para instalar librerías",
+        "Falta Python 3.12 y uv no encuentra un intérprete con el que crear el .venv"
+      ],
+      "correcta": 0,
+      "explicacion": "'Acceso denegado' al **borrar** un archivo de `.venv` indica que otro programa lo tiene abierto: la sincronización de OneDrive o un kernel de Python que sigue corriendo en VS Code (y que cargó numpy). Si faltara una versión o Python, el error hablaría de eso, no de un archivo bloqueado; y `.venv` está en tu carpeta, no necesitas ser administrador. Cierra los kernels, pausa OneDrive y repite `uv sync`; si persiste, borra `.venv` y vuelve a sincronizar."
+    },
+    {
+      "id": "n0-q21",
+      "tipo": "numerica",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "memoria",
+      "dificultad": 1,
+      "pregunta": "Un vector de `nomic-embed-text` tiene **768** números guardados en `float32`. ¿Cuántos **bytes** ocupa? (solo el número)",
+      "respuesta": 3072,
+      "tolerancia": 0,
+      "explicacion": "Cada `float32` son 32 bits = **4 bytes**. 768 × 4 = **3072 bytes**. Un vector de bge-m3 (1024 números) ocuparía 1024 × 4 = 4096 bytes. Si respondiste 768, contaste números, no bytes; si respondiste 6144, usaste 8 bytes por número (eso sería `float64`)."
+    },
+    {
+      "id": "n0-q22",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "memoria",
+      "dificultad": 2,
+      "pregunta": "Guardas un archivo de **4.096.000 bytes**. Un compañero con Linux dice que pesa **4.096 kB**; el Explorador de Windows dice unos **4.000 KB**. ¿Quién tiene razón?",
+      "opciones": [
+        "Los dos: Linux usa KB de 1000 bytes y Windows cuenta en KiB (1024 bytes) aunque escriba \"KB\"",
+        "Solo Linux: Windows redondea mal los tamaños de los archivos grandes",
+        "Solo Windows: un KB siempre son 1024 bytes y Linux se equivoca",
+        "Ninguno: la diferencia de 96 KB es la cabecera que añade cada sistema al archivo"
+      ],
+      "correcta": 0,
+      "explicacion": "**KB** (kilobyte) = 1000 bytes; **KiB** (kibibyte) = 1024 bytes. 4.096.000 / 1000 = 4096 kB y 4.096.000 / 1024 = 4000 KiB. Windows cuenta en KiB pero lo escribe \"KB\". No hay redondeo erróneo ni cabecera: es la misma cantidad de bytes medida con dos unidades de nombre parecido."
+    },
+    {
+      "id": "n0-q23",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "ollama",
+      "dificultad": 1,
+      "pregunta": "¿Por qué el curso usa `comun.config.MODELO_EMBEDDINGS` en vez de escribir `\"bge-m3\"` directamente (\"a fuego\") en cada archivo?",
+      "opciones": [
+        "Para cambiar de modelo en un solo sitio (`.env`) y que todo el curso use a la vez el mismo modelo",
+        "Porque Ollama no acepta el nombre del modelo escrito como texto",
+        "Porque así el modelo se descarga automáticamente si falta",
+        "Porque `comun.config` hace que el modelo funcione más rápido"
+      ],
+      "correcta": 0,
+      "explicacion": "`comun.config` lee el valor de `.env` (o usa un valor por defecto). Si cada archivo tuviera `\"bge-m3\"` escrito, cambiar de modelo obligaría a editar veinte sitios, y si se te olvida uno, ese archivo usaría otro modelo sin avisar (vectores incomparables). Ollama sí acepta el nombre como texto, no descarga nada solo y la velocidad no cambia."
+    },
+    {
+      "id": "n0-q24",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "ollama",
+      "dificultad": 1,
+      "pregunta": "Pides el embedding de la misma frase con `urllib` (POST a `/api/embed` con JSON escrito a mano), con la librería `ollama` y con `comun.embed`. Los tres vectores salen **idénticos** (`np.allclose` da `True`).",
+      "correcta": true,
+      "explicacion": "Verdadero. Las tres formas acaban haciendo **la misma petición HTTP** a Ollama en el puerto 11434: la librería `ollama` solo arma ese JSON por ti y `comun.embed` llama a la librería y devuelve una matriz de numpy. En la lección 0.2 la mayor diferencia medida fue 0,0."
+    },
+    {
+      "id": "n0-q25",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "medicion",
+      "dificultad": 2,
+      "pregunta": "Mides 20 embeddings de la misma frase. Tiempos (ms): la 1.ª **2560**, una del medio **920** (otro programa usó la GPU) y las otras 18 entre **13 y 47**. ¿Qué número informas como \"lo que tarda un embedding\"?",
+      "opciones": [
+        "La mediana (≈ 20 ms): no se deja arrastrar por la 1.ª (calentamiento) ni por la llamada con ruido",
+        "La media de las 20 (≈ 190 ms), porque usa todos los datos",
+        "La primera medición (2560 ms), porque es la que vive el usuario",
+        "La más rápida (13 ms), porque es lo que el modelo puede hacer de verdad"
+      ],
+      "correcta": 0,
+      "explicacion": "La 1.ª incluye cargar el modelo (**calentamiento**) y la de 920 ms es **ruido**. La media se dispara por esos dos casos raros; la **mediana** (el valor del medio al ordenarlas) representa el uso normal. La mínima es demasiado optimista. Para \"lo malo que puede ponerse\" se mira además el **p95**."
+    },
+    {
+      "id": "n0-q26",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "ollama",
+      "dificultad": 2,
+      "pregunta": "Hace un mes `ollama list` mostraba `bge-m3:latest   790764642607`. Hoy, tras un `ollama pull bge-m3`, muestra `bge-m3:latest   a1b2c3d4e5f6`. ¿Qué haces con tus colecciones de Qdrant?",
+      "opciones": [
+        "Re-indexar: el digest (ID) cambió, así que es otro archivo de modelo y los vectores nuevos no son comparables con los viejos",
+        "Nada: el nombre `bge-m3:latest` es el mismo, luego el modelo es el mismo",
+        "Borrar el modelo y volver a descargar el de antes con el mismo comando",
+        "Nada: el ID solo indica la fecha de descarga"
+      ],
+      "correcta": 0,
+      "explicacion": "La **etiqueta** (`:latest`) es un apodo que puede pasar a otro archivo; el **digest** (columna ID, 12 primeros caracteres de un SHA-256) identifica el archivo exacto. Otro digest = otros pesos = otros vectores. Por eso la lección 0.1 guarda una foto en `salidas/digests.json`. `ollama pull bge-m3` volvería a traer el nuevo, y el ID no es una fecha."
+    },
+    {
+      "id": "n0-q27",
+      "tipo": "completar",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "ollama",
+      "dificultad": 1,
+      "pregunta": "Completa: el parámetro de Ollama que dice cuánto tiempo se queda un modelo cargado en memoria después de usarlo (5 minutos por defecto) se llama `__________`.",
+      "respuestas_aceptadas": [
+        "keep_alive",
+        "keepalive",
+        "keep alive",
+        "keep-alive"
+      ],
+      "explicacion": "`keep_alive`. Por defecto 5 min; `keep_alive=0` lo suelta en cuanto responde, `\"30m\"` lo deja 30 minutos y `-1` para siempre. `ollama ps` muestra cuándo caduca en la columna UNTIL (`expires_at` en `/api/ps`)."
+    },
+    {
+      "id": "n0-q28",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "terminal_uv",
+      "dificultad": 1,
+      "pregunta": "En la carpeta del proyecto, `python -c \"import sys; print(sys.executable)\"` y `uv run python -c \"import sys; print(sys.executable)\"` imprimen siempre la **misma** ruta.",
+      "correcta": false,
+      "explicacion": "Falso. `python` usa el primer Python que Windows encuentra en el PATH (en la máquina del curso, `...\\pythoncore-3.15-64\\python.exe`, sin numpy). `uv run python` usa siempre el de `.venv` (`...\\rag-desde-cero\\.venv\\Scripts\\python.exe`, con las librerías del curso). Por eso con `python` a secas aparece `ModuleNotFoundError`."
+    },
+    {
+      "id": "n0-q29",
+      "tipo": "numerica",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "memoria",
+      "dificultad": 3,
+      "pregunta": "`ollama show bge-m3` dice: `parameters 566.70M` y `quantization F16` (2 bytes por peso). Estima su tamaño en disco en **GB** (de 1000³ bytes), con dos decimales.",
+      "respuesta": 1.13,
+      "tolerancia": 0.05,
+      "explicacion": "566.700.000 parámetros × 2 bytes = 1.133.400.000 bytes ≈ **1,13 GB**. `ollama list` muestra 1,2 GB (1.157.672.605 bytes reales: casi exactamente 2 bytes por peso más un poco de información extra). Con Q4_K_M (≈ 0,6 bytes por peso) ocuparía unos 0,34 GB."
+    },
+    {
+      "id": "n0-e01",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "vision_general",
+      "dificultad": 2,
+      "pregunta": "En este curso, Qdrant corre dentro de Docker, pero **Ollama se instala nativo en Windows**. ¿Por qué?",
+      "opciones": [
+        "Para que Ollama aproveche directamente la tarjeta gráfica (GPU) del computador",
+        "Porque Qdrant solo funciona si Ollama está instalado fuera de Docker",
+        "Para que los modelos se guarden en OneDrive y se sincronicen entre equipos",
+        "Porque la imagen de Ollama para Docker es de pago y la versión nativa es gratis"
+      ],
+      "correcta": 0,
+      "explicacion": "Un LLM necesita la GPU para ir rápido. Instalado nativo, Ollama la usa sin intermediarios; desde Docker en Windows usar la GPU es complicado (con GPU AMD, casi imposible). Qdrant no necesita GPU, por eso va cómodo en Docker. Las otras opciones son falsas: Qdrant no depende de dónde esté Ollama, los modelos no se guardan en OneDrive y Ollama es gratis en ambas formas."
+    },
+    {
+      "id": "n0-e02",
+      "tipo": "completar",
+      "uso": [
+        "examen"
+      ],
+      "tema": "docker",
+      "dificultad": 1,
+      "pregunta": "Completa el comando que muestra qué contenedores del proyecto están corriendo:\n\n`docker compose ____`",
+      "respuestas_aceptadas": [
+        "ps"
+      ],
+      "explicacion": "`docker compose ps` lista los servicios del proyecto con su estado (running/Up) y sus puertos. Es la primera comprobación cuando Qdrant no responde."
+    },
+    {
+      "id": "n0-e03",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "docker",
+      "dificultad": 2,
+      "pregunta": "En `docker-compose.yml`, el servicio qdrant tiene:\n\n```\nports:\n  - \"6333:6333\"\n```\n\n¿Qué significa esa línea?",
+      "opciones": [
+        "Conecta el puerto 6333 de tu PC con el 6333 del contenedor",
+        "Limita a Qdrant a usar como máximo 6333 MB de memoria RAM",
+        "Fija la versión de la imagen: descarga Qdrant versión 6333",
+        "Abre el 6333 del contenedor solo para el panel web, no para Python"
+      ],
+      "correcta": 0,
+      "explicacion": "El formato es `puerto_del_PC:puerto_del_contenedor`. Gracias a esa línea, cuando tu Python (o tu navegador) llama a `localhost:6333`, Docker pasa el pedido al 6333 del contenedor, donde atiende Qdrant: API y panel por la misma ventanilla. Sin ella, Qdrant correría aislado y nadie desde tu PC podría hablarle. La versión de la imagen va en `image:` (`qdrant/qdrant:latest`)."
+    },
+    {
+      "id": "n0-e04",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "docker",
+      "dificultad": 2,
+      "pregunta": "Levantaste Qdrant, pero el contenedor `qdrant` aparece en estado **Restarting** una y otra vez (arranca, se cae y vuelve a arrancar). ¿Qué comando te ayuda a averiguar **por qué** falla?",
+      "opciones": [
+        "docker compose logs qdrant",
+        "docker compose down -v",
+        "ollama ps",
+        "uv sync"
+      ],
+      "correcta": 0,
+      "explicacion": "`docker compose logs qdrant` muestra lo que Qdrant escribió antes de caerse, incluido el mensaje de error. `down -v` borraría el contenedor **y tus datos** sin explicarte nada; `ollama ps` muestra modelos cargados en Ollama (otro programa) y `uv sync` arregla el entorno de Python, que no tiene relación con el contenedor."
+    },
+    {
+      "id": "n0-e05",
+      "tipo": "ordenar",
+      "uso": [
+        "examen"
+      ],
+      "tema": "ollama",
+      "dificultad": 2,
+      "pregunta": "Ordena lo que ocurre cuando tu código le hace una pregunta a gemma3:4b por **primera vez** en el día:",
+      "elementos": [
+        "Tu código envía una petición HTTP a http://localhost:11434/api/chat",
+        "Ollama carga el modelo del disco a la memoria (load_duration)",
+        "El modelo genera la respuesta token a token (eval_count, eval_duration)",
+        "Ollama devuelve un JSON con el texto y las métricas"
+      ],
+      "explicacion": "La petición llega a la API; como el modelo no está en memoria, Ollama primero lo carga (por eso la primera llamada tarda más); luego genera token a token y al final responde con el JSON que incluye `message.content` y las métricas."
+    },
+    {
+      "id": "n0-e06",
+      "tipo": "numerica",
+      "uso": [
+        "examen"
+      ],
+      "tema": "ollama",
+      "dificultad": 3,
+      "pregunta": "La primera pregunta del día a gemma3:4b devuelve estas métricas (tiempos en nanosegundos):\n\n```\ntotal_duration = 8500000000\nload_duration  = 5800000000\neval_count     = 180\neval_duration  = 2400000000\n```\n\n¿A cuántos **tokens por segundo** escribió el modelo?",
+      "respuesta": 75,
+      "tolerancia": 0.5,
+      "explicacion": "La velocidad de escritura usa solo el tiempo **generando**: `eval_duration` = 2.400.000.000 ns = 2,4 s. Entonces 180 ÷ 2,4 = **75 tokens/s**. Si usaras `total_duration` (8,5 s) obtendrías ~21 tokens/s, un número engañoso: casi 6 s de ese total fueron la carga del modelo en memoria (`load_duration`), que solo se paga la primera vez."
+    },
+    {
+      "id": "n0-e07",
+      "tipo": "multiple_respuesta",
+      "uso": [
+        "examen"
+      ],
+      "tema": "problemas",
+      "dificultad": 3,
+      "pregunta": "¿Cuáles de estos mensajes indican que hay un **servicio apagado** (y no un error en tu código)? (marca todas)",
+      "opciones": [
+        "Failed to connect to Ollama. Please check that Ollama is downloaded, running and accessible.",
+        "open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.",
+        "NameError: name 'respuesta' is not defined",
+        "[WinError 10061] ... denegó expresamente dicha conexión (al llamar a localhost:6333)",
+        "SyntaxError: invalid syntax"
+      ],
+      "correctas": [
+        0,
+        1,
+        3
+      ],
+      "explicacion": "El primero: Ollama no está corriendo. El segundo: Docker Desktop está cerrado (no existe el *pipe* de su motor). El cuarto: nadie escucha en el 6333 (Qdrant apagado). `NameError` y `SyntaxError` son errores de tu código Python."
+    },
+    {
+      "id": "n0-e08",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "problemas",
+      "dificultad": 3,
+      "pregunta": "Docker Desktop está abierto, pero `docker compose up -d` responde:\n\n`Bind for 0.0.0.0:6333 failed: port is already allocated`\n\n¿Cuál es el mejor primer paso?",
+      "opciones": [
+        "Ver con `docker ps` qué contenedor usa ya el 6333 y detenerlo",
+        "Reiniciar el computador para que Windows libere todos los puertos",
+        "Desinstalar Docker Desktop y volver a instalarlo desde cero",
+        "Borrar la carpeta .venv y ejecutar `uv sync` de nuevo"
+      ],
+      "correcta": 0,
+      "explicacion": "'Port is already allocated' = otro programa (a menudo otro contenedor de Qdrant de un tutorial anterior) ya ocupa el 6333. `docker ps` te dice cuál; lo detienes con `docker stop <nombre>` y repites `up -d`. Reiniciar el PC no garantiza nada: si ese contenedor tiene reinicio automático, vuelve a arrancar solo al abrir Docker Desktop. Reinstalar Docker es exagerado y `.venv` no tiene relación con los puertos de Docker."
+    },
+    {
+      "id": "n0-e09",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "vscode",
+      "dificultad": 2,
+      "pregunta": "En la terminal, `uv run python niveles/.../01_verificar_entorno.py` funciona. Pero en VS Code, al ejecutar la primera celda, sale `ModuleNotFoundError: No module named 'ollama'`. ¿Qué pasa?",
+      "opciones": [
+        "VS Code usa otro intérprete: hay que elegir el de .venv",
+        "Ollama está apagado: hay que abrir la app desde el menú Inicio",
+        "Falta descargar el modelo con `ollama pull gemma3:4b`",
+        "El archivo debe renombrarse a .ipynb para que VS Code lo ejecute"
+      ],
+      "correcta": 0,
+      "explicacion": "`ModuleNotFoundError` significa que el Python que corre la celda no tiene instalada la librería. Si con `uv run` funciona, la librería está en `.venv`: VS Code está usando otro Python. Se arregla con *Python: Select Interpreter* / el selector de kernel → `.venv`. Que Ollama esté apagado daría un error de conexión, no de módulo."
+    },
+    {
+      "id": "n0-e10",
+      "tipo": "completar",
+      "uso": [
+        "examen"
+      ],
+      "tema": "vscode",
+      "dificultad": 1,
+      "pregunta": "En los archivos de lección, cada celda empieza con una marca especial en un comentario. Complétala:\n\n`# __`",
+      "respuestas_aceptadas": [
+        "%%",
+        "# %%"
+      ],
+      "explicacion": "La marca `# %%` le dice a VS Code dónde empieza cada celda (y `# %% [markdown]` marca una celda de texto). Encima de cada una aparece **Run Cell**."
+    },
+    {
+      "id": "n0-e11",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "examen"
+      ],
+      "tema": "terminal_uv",
+      "dificultad": 1,
+      "pregunta": "Cada proyecto gestionado con uv tiene su propio entorno virtual (`.venv`), así que instalar paquetes en él no cambia el Python de otros proyectos.",
+      "correcta": true,
+      "explicacion": "Esa es la gracia del entorno virtual: es una caja de herramientas propia de cada proyecto. Si rompes o actualizas algo aquí, los demás proyectos no se enteran."
+    },
+    {
+      "id": "n0-e12",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "terminal_uv",
+      "dificultad": 2,
+      "pregunta": "¿Qué hace `uv sync` en la carpeta del proyecto?",
+      "opciones": [
+        "Deja .venv con exactamente las librerías de pyproject.toml y uv.lock",
+        "Sincroniza la carpeta del proyecto con tu cuenta de OneDrive",
+        "Actualiza todas las librerías a su última versión publicada",
+        "Descarga los modelos de Ollama que necesita el curso"
+      ],
+      "correcta": 0,
+      "explicacion": "`uv sync` deja el entorno idéntico a lo que piden `pyproject.toml` y `uv.lock` (instala lo que falta y quita lo que sobra), con las versiones **fijadas** en `uv.lock`: no salta a la última versión de cada librería, y por eso a todos nos funciona igual. No tiene nada que ver con OneDrive; los modelos se descargan con `ollama pull`."
+    },
+    {
+      "id": "n0-e13",
+      "tipo": "numerica",
+      "uso": [
+        "examen"
+      ],
+      "tema": "problemas",
+      "dificultad": 3,
+      "pregunta": "¿Qué imprime este código?",
+      "codigo": "def nombre_completo(m):\n    m = m.strip().lower()\n    return m if \":\" in m else m + \":latest\"\n\ninstalados = {nombre_completo(m) for m in [\"bge-m3:latest\", \"gemma3:1b\", \"llama3.1:8b\"]}\nrequeridos = [\"BGE-M3\", \"gemma3\", \"llama3.1:8b\"]\nprint(sum(nombre_completo(r) not in instalados for r in requeridos))",
+      "respuesta": 1,
+      "tolerancia": 0,
+      "explicacion": "Imprime **1**. `BGE-M3` → `bge-m3:latest` (instalado). `gemma3` → `gemma3:latest`, que **no** es `gemma3:1b` (falta). `llama3.1:8b` está instalado. `sum` cuenta los `True`: solo uno."
+    },
+    {
+      "id": "n0-e14",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "ollama",
+      "dificultad": 3,
+      "pregunta": "Haces dos preguntas seguidas a gemma3:4b. La primera tarda 9 s en total, con `load_duration` de 7 s. La segunda tarda 1,5 s y su `load_duration` es casi 0. ¿Por qué la primera fue tan lenta?",
+      "opciones": [
+        "Ollama tuvo que cargar el modelo en memoria; luego lo deja cargado un rato",
+        "La primera respuesta fue más larga: generó muchos más tokens que la segunda",
+        "Qdrant estaba indexando documentos y ocupaba la GPU en ese momento",
+        "Python compila el modelo la primera vez que se usa y guarda el resultado"
+      ],
+      "correcta": 0,
+      "explicacion": "`load_duration` mide justamente la carga del modelo en memoria: 7 de los 9 s. Una respuesta más larga aumentaría `eval_duration`, no `load_duration`. Una vez cargado (lo ves con `ollama ps`), las siguientes preguntas no pagan ese costo. Qdrant no participa en una pregunta directa al LLM y Python no compila modelos."
+    },
+    {
+      "id": "n0-e15",
+      "tipo": "multiple_respuesta",
+      "uso": [
+        "examen"
+      ],
+      "tema": "vision_general",
+      "dificultad": 2,
+      "pregunta": "¿Qué ventajas tiene usar una **IA local** con Ollama en este curso? (marca todas)",
+      "opciones": [
+        "Tus documentos no salen de tu computador",
+        "No pagas por cada pregunta que haces",
+        "Funciona sin internet una vez descargados los modelos",
+        "Los modelos locales pequeños nunca se equivocan",
+        "Conocen automáticamente los documentos internos de Nébula Café"
+      ],
+      "correctas": [
+        0,
+        1,
+        2
+      ],
+      "explicacion": "Privacidad, costo cero por uso y funcionamiento sin conexión son las grandes ventajas. Pero un modelo local pequeño **sí** se equivoca, y no conoce documentos que nunca vio: para eso construiremos el sistema RAG."
+    },
+    {
+      "id": "n0-e16",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "vision_general",
+      "dificultad": 3,
+      "pregunta": "Sin darle ningún documento, le preguntas a gemma3:4b: *'¿Qué significa el código E-47 de la máquina Vesta 3000 de Nébula Café?'*. Responde con total seguridad: *'Indica que falta agua en el depósito'*. El manual interno dice que E-47 es un **fallo del caudalímetro del grupo 2**. ¿Qué conclusión es correcta?",
+      "opciones": [
+        "No conoce los documentos de Nébula Café e inventó algo creíble; hay que dárselos",
+        "El modelo está mal descargado: hay que repetir `ollama pull gemma3:4b`",
+        "Qdrant estaba apagado y por eso el modelo no pudo leer el manual",
+        "La temperatura era muy baja; subiéndola, el modelo acertaría el código"
+      ],
+      "correcta": 0,
+      "explicacion": "Nébula Café es ficticia: el modelo nunca vio su manual, así que 'rellena' con algo que suena razonable (de hecho, falta de agua es el E-21). El modelo funciona bien; simplemente no tiene la información. Por eso en el curso construiremos un sistema que le entregue esos documentos. Qdrant no participa si no lo usas, y la temperatura solo cambia cuánto varían las respuestas, no lo que el modelo sabe."
+    },
+    {
+      "id": "n0-e17",
+      "tipo": "numerica",
+      "uso": [
+        "examen"
+      ],
+      "tema": "memoria",
+      "dificultad": 2,
+      "pregunta": "Guardas con `np.save` 1000 vectores de bge-m3 (1024 números `float32`). `os.path.getsize` dice **4.096.128** bytes. ¿Cuántos **KiB** son? (puedes usar decimales)",
+      "respuesta": 4000.125,
+      "tolerancia": 0.5,
+      "explicacion": "1 KiB = 1024 bytes → 4.096.128 / 1024 = **4000,125 KiB** (lo que Windows mostraría como unos \"4.000 KB\"). Los 4.096.000 bytes son los números (1000 × 1024 × 4) y los 128 restantes, la cabecera del archivo `.npy`. En KB de 1000 serían 4096,128 KB."
+    },
+    {
+      "id": "n0-e18",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "ollama",
+      "dificultad": 3,
+      "pregunta": "Ya indexaste los documentos con bge-m3. Cambias en `.env` `MODELO_EMBEDDINGS=nomic-embed-text`, reinicias el kernel y NO re-indexas. ¿Qué pasa?",
+      "opciones": [
+        "`comun.embed([\"hola\"]).shape` pasa de (1, 1024) a (1, 768) y la búsqueda se rompe: las preguntas usan otro modelo que los documentos guardados",
+        "Nada: Ollama convierte automáticamente los vectores de nomic al formato de bge-m3",
+        "`comun.embed` sigue devolviendo (1, 1024) porque el tamaño lo decide Qdrant",
+        "Funciona igual pero más lento, porque nomic-embed-text es más pequeño"
+      ],
+      "correcta": 0,
+      "explicacion": "La dimensión es un dato **del modelo**: nomic-embed-text da 768 números, bge-m3 da 1024. Además son \"idiomas\" distintos: aunque coincidieran los tamaños, comparar un vector de uno con uno del otro no significa nada. Qdrant rechazará vectores de 768 en una colección de 1024. Ollama no traduce vectores, y Qdrant no decide la dimensión. Regla: cambiar de modelo = re-indexar."
+    },
+    {
+      "id": "n0-e19",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "memoria",
+      "dificultad": 2,
+      "pregunta": "Quieres vectores de **2048** dimensiones con bge-m3 para \"tener más detalle\". ¿Qué es correcto?",
+      "opciones": [
+        "No se puede: bge-m3 calcula 1024 números porque así se construyó y entrenó (embedding length 1024); como mucho puedes recortarlo a menos",
+        "Basta con pasar `dimensions=2048` en la petición a `/api/embed`",
+        "Basta con crear la colección de Qdrant con `size: 2048`",
+        "Hay que descargar `bge-m3:2048` con `ollama pull`"
+      ],
+      "correcta": 0,
+      "explicacion": "`ollama show bge-m3` dice `embedding length 1024`: es un dato del modelo, fijado al diseñarlo y entrenarlo. El parámetro `dimensions` de Ollama solo **recorta** (se queda con los primeros N números y re-escala), nunca alarga. Qdrant guarda lo que le des (y rechaza tamaños que no coincidan con la colección). Esa etiqueta no existe: para otra dimensión hace falta **otro modelo** (p. ej., qwen3-embedding:4b da 2560)."
+    },
+    {
+      "id": "n0-e20",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "problemas",
+      "dificultad": 2,
+      "pregunta": "Tu asistente RAG tarda **14 s** en la primera pregunta del día y **1 s** en la segunda. El registro dice que la búsqueda en Qdrant tardó 8 ms las dos veces. ¿Qué explica los 13 s de diferencia?",
+      "opciones": [
+        "Ollama cargó bge-m3 y gemma3:4b del disco a la VRAM en la 1.ª pregunta (alto `load_duration`); luego los mantuvo cargados (`keep_alive`)",
+        "Qdrant tuvo que construir su índice en la primera búsqueda",
+        "Docker tarda en arrancar el contenedor de Qdrant cada mañana",
+        "La primera respuesta fue más larga porque el modelo estaba \"aprendiendo\""
+      ],
+      "correcta": 0,
+      "explicacion": "La búsqueda en Qdrant fue de milisegundos las dos veces: **no es culpa de Qdrant** ni de Docker. La 1.ª llamada a cada modelo de Ollama paga la carga en frío (medido en la máquina del curso: bge-m3 3,7-14 s, gemma3:4b 6-15 s); después quedan en memoria 5 min por defecto (`keep_alive`) y la carga baja a ~0,003 s. Los modelos no aprenden entre preguntas."
+    },
+    {
+      "id": "n0-e21",
+      "tipo": "multiple_respuesta",
+      "uso": [
+        "examen"
+      ],
+      "tema": "vision_general",
+      "dificultad": 2,
+      "pregunta": "Comparas tu RAG local (Ollama + Qdrant en tu PC) con uno que usa un **servicio de IA en la nube**. ¿Qué viaja por internet **en el caso de la nube** al hacer una pregunta? (marca todas)",
+      "opciones": [
+        "Tu pregunta",
+        "Los trozos de tus documentos que se le pasan al modelo como contexto",
+        "La respuesta generada",
+        "Los pesos del modelo (varios GB) en cada pregunta",
+        "El volumen completo de Qdrant con todos tus vectores"
+      ],
+      "correctas": [
+        0,
+        1,
+        2
+      ],
+      "explicacion": "En la nube el cálculo se hace en servidores ajenos: tu **pregunta** y los **trozos** de documentos (el contexto) viajan hasta allí y la **respuesta** vuelve. Los pesos del modelo se quedan en esos servidores y tu base de vectores no se envía entera. En el caso **local**, nada de eso sale de tu PC (todo va a `127.0.0.1`), por eso funciona sin wifi."
+    },
+    {
+      "id": "n0-e22",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "ollama",
+      "dificultad": 3,
+      "pregunta": "Descargas un modelo grande y `ollama ps` muestra en PROCESSOR: `48%/52% CPU/GPU`. ¿Qué significa?",
+      "opciones": [
+        "El modelo no cabe entero en la VRAM: Ollama puso parte de sus capas en la CPU y responderá bastante más lento",
+        "El modelo usa la GPU solo la mitad del tiempo para ahorrar energía",
+        "Es lo normal: todos los modelos se reparten así entre CPU y GPU",
+        "Qdrant está ocupando la mitad de la GPU"
+      ],
+      "correcta": 0,
+      "explicacion": "Lo ideal es `100% GPU`. Un reparto indica que el modelo no cabía en la VRAM y unas capas corren en la CPU, mucho más lenta para estas cuentas: en la máquina del curso, llama3.1:8b mitad y mitad escribió 16,7 tokens/s frente a 58 entero en la GPU. Qdrant no usa la GPU (corre en CPU y RAM)."
+    },
+    {
+      "id": "n0-e23",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "docker",
+      "dificultad": 2,
+      "pregunta": "Tienes 3 colecciones indexadas en Qdrant. En la carpeta del curso ejecutas `docker compose down -v` y luego `docker compose up -d`. ¿Qué ves en `GET /collections`?",
+      "opciones": [
+        "Ninguna colección: `-v` borró también el volumen `qdrant_data`, donde vivían",
+        "Las 3 colecciones: `down` nunca borra datos",
+        "Las 3 colecciones, pero vacías (sin puntos)",
+        "Un error 404 permanente hasta reinstalar Docker Desktop"
+      ],
+      "correcta": 0,
+      "explicacion": "`down` borra contenedores; con `-v` (de *volumes*) borra **también los volúmenes**. Las colecciones vivían en `qdrant_data`, así que desaparecen enteras, sin papelera (medido en la lección 0.3: 1 colección y 3 puntos → 0 y 0). Sin `-v` habrías visto las 3 intactas. Qdrant arranca bien, solo que vacío."
+    },
+    {
+      "id": "n0-e24",
+      "tipo": "numerica",
+      "uso": [
+        "examen"
+      ],
+      "tema": "ollama",
+      "dificultad": 2,
+      "pregunta": "Una respuesta de Ollama trae `prompt_eval_count = 600` y `prompt_eval_duration = 1200000000` (ns). ¿A cuántos tokens por segundo **leyó** el prompt?",
+      "respuesta": 500,
+      "tolerancia": 1,
+      "explicacion": "1.200.000.000 ns = 1,2 s. 600 / 1,2 = **500 tokens/s**. Leer el prompt es mucho más rápido que escribir (en la máquina del curso, gemma3:4b leía ~390-670 tokens/s y escribía ~75-105) porque los tokens de entrada se procesan de golpe, en paralelo, y los de salida salen de uno en uno."
+    },
+    {
+      "id": "n0-e25",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "examen"
+      ],
+      "tema": "memoria",
+      "dificultad": 2,
+      "pregunta": "Que gemma3:4b venga cuantizado en **Q4_K_M** significa que los vectores que guardes en Qdrant ocuparán menos espacio.",
+      "correcta": false,
+      "explicacion": "Falso. Q4_K_M es la **cuantización de los pesos del modelo** (cómo se guarda el archivo que descarga Ollama: ≈ 0,6 bytes por peso en vez de 2). Además gemma3:4b es el LLM, que ni siquiera produce los vectores. Cuantizar los **vectores en Qdrant** es otra técnica distinta (guardar cada número del vector con menos bytes) que verás más adelante."
+    },
+    {
+      "id": "n0-d1",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "diagnostico"
+      ],
+      "tema": "docker",
+      "dificultad": 1,
+      "pregunta": "¿Qué es un **contenedor** de Docker?",
+      "opciones": [
+        "Una aplicación empaquetada que corre aislada, creada a partir de una imagen",
+        "Una carpeta comprimida (como un .zip) donde se guardan documentos",
+        "Un tipo especial de modelo de IA que se descarga con docker pull",
+        "Una máquina virtual completa con su propio Windows instalado dentro"
+      ],
+      "correcta": 0,
+      "explicacion": "Un contenedor es una aplicación (por ejemplo, Qdrant) empaquetada con todo lo que necesita, que corre aislada del resto del sistema. Se crea a partir de una imagen, que es como su receta. No es un modelo de IA ni un .zip, y es mucho más liviano que una máquina virtual: no lleva un sistema operativo completo propio."
+    },
+    {
+      "id": "n0-d2",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "diagnostico"
+      ],
+      "tema": "ollama",
+      "dificultad": 1,
+      "pregunta": "Con Ollama, una vez descargado el modelo, puedes hacerle preguntas aunque tu computador no tenga conexión a internet.",
+      "correcta": true,
+      "explicacion": "Verdadero. Con Ollama el modelo vive y se ejecuta en tu propio computador (CPU/GPU). Internet solo hace falta para descargarlo la primera vez con `ollama pull`; después, tus preguntas y tus documentos no salen de tu equipo."
+    },
+    {
+      "id": "n0-d3",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "diagnostico"
+      ],
+      "tema": "ollama",
+      "dificultad": 2,
+      "pregunta": "En el nombre del modelo `gemma3:4b`, ¿qué indica la etiqueta **4b**?",
+      "opciones": [
+        "Que el modelo tiene unos 4 mil millones de parámetros",
+        "Que es la cuarta versión publicada del modelo gemma3",
+        "Que el modelo necesita 4 GB de internet para responder",
+        "Que el modelo responde como máximo 4 mil palabras"
+      ],
+      "correcta": 0,
+      "explicacion": "`4b` viene de *4 billion* (en inglés): unos **4 mil millones de parámetros**, los números internos que el modelo aprendió. Más parámetros suele dar más capacidad, pero pide más memoria y es más lento. No es un número de versión (la versión es el `3` de `gemma3`), no tiene que ver con internet (un modelo local funciona sin conexión) ni con el largo máximo de la respuesta."
+    }
+  ]
+}

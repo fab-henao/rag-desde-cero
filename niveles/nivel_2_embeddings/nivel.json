@@ -1,0 +1,173 @@
+{
+  "nivel": 2,
+  "slug": "nivel_2_embeddings",
+  "titulo": "Embeddings: el significado convertido en números",
+  "descripcion": "Aprende qué es un vector, cómo un modelo convierte una frase en 1024 números que capturan su significado y cómo medir si dos textos 'dicen lo mismo' con la similitud coseno. También verás qué cosas los embeddings NO entienden bien.",
+  "insignia": "Cartógrafo/a de significados",
+  "horas_estimadas": 8,
+  "requiere": [
+    "ollama"
+  ],
+  "objetivos": [
+    "Al terminar sabrás explicar qué es un vector y dibujarlo como una flecha en 2D.",
+    "Sabrás qué es un embedding y por qué bge-m3 produce 1024 números por cada texto.",
+    "Podrás calcular a mano (con numpy) la similitud coseno, el producto punto y la distancia euclidiana, y explicar qué mide cada una.",
+    "Entenderás qué es normalizar un vector y por qué, con vectores normalizados, coseno y producto punto dan lo mismo.",
+    "Sabrás comparar frases con embeddings reales, incluso en idiomas distintos, y por qué siempre hay que usar el mismo modelo para guardar y para buscar.",
+    "Podrás visualizar embeddings en 2D con PCA sabiendo que se pierde información.",
+    "Reconocerás las limitaciones de los embeddings: negación, números, códigos exactos y palabras raras.",
+    "Sabrás de dónde sale un embedding: tokens, capas de atención, pooling y entrenamiento contrastivo con pares.",
+    "Podrás medir un modelo con una mini evaluación (top-1 / top-3) en vez de juzgarlo a ojo, y sabrás que más dimensiones no significa mejor búsqueda."
+  ],
+  "lecciones": [
+    {
+      "archivo": "lecciones/01_vectores_sin_miedo.py",
+      "titulo": "Vectores sin miedo: flechas, largo y ángulo",
+      "minutos": 50
+    },
+    {
+      "archivo": "lecciones/02_mi_primer_embedding.py",
+      "titulo": "Mi primer embedding con Ollama",
+      "minutos": 45
+    },
+    {
+      "archivo": "lecciones/03_similitud.py",
+      "titulo": "Similitud: coseno, producto punto y distancia",
+      "minutos": 55
+    },
+    {
+      "archivo": "lecciones/04_visualizar_embeddings.py",
+      "titulo": "Visualizar embeddings con PCA",
+      "minutos": 40
+    },
+    {
+      "archivo": "lecciones/05_limitaciones.py",
+      "titulo": "Lo que los embeddings no entienden",
+      "minutos": 40
+    },
+    {
+      "archivo": "lecciones/06_mini_evaluacion.py",
+      "titulo": "Mini evaluación: medir top-1 y top-3 (y comparar modelos)",
+      "minutos": 25
+    },
+    {
+      "archivo": "lecciones/07_opcional_entrenamiento_contrastivo.py",
+      "titulo": "🔎 Opcional: así aprende un modelo (entrenamiento contrastivo en 2D)",
+      "minutos": 20
+    }
+  ],
+  "ejercicios": [
+    {
+      "id": "2.1",
+      "titulo": "Norma y similitud coseno a mano",
+      "descripcion": "Implementa norma(v) y similitud_coseno(a, b) con numpy, incluido el caso del vector cero.",
+      "archivo": "ejercicios/ej_2_1_similitud.py",
+      "prueba": "pruebas/test_ej_2_1.py",
+      "solucion": "soluciones/ej_2_1_similitud.py",
+      "puntos": 10,
+      "obligatorio": true,
+      "pistas": [
+        "La norma (largo) de un vector es la raíz cuadrada de la suma de sus componentes al cuadrado. Es el teorema de Pitágoras con más dimensiones.",
+        "Para el coseno: primero el producto punto (`np.dot(a, b)`), luego divídelo por el producto de las dos normas. Convierte las entradas con `np.asarray(v, dtype=float)` para aceptar listas.",
+        "`norma = float(np.sqrt(np.sum(v ** 2)))`. Antes de dividir comprueba `if na == 0 or nb == 0: raise ValueError(...)` y al final devuelve `float(np.dot(a, b) / (na * nb))`."
+      ]
+    },
+    {
+      "id": "2.2",
+      "titulo": "Distancia euclidiana, normalizar y la gran equivalencia",
+      "descripcion": "Implementa distancia_euclidiana, normalizar y comparar_metricas para comprobar que, con vectores normalizados, coseno = producto punto.",
+      "archivo": "ejercicios/ej_2_2_distancias.py",
+      "prueba": "pruebas/test_ej_2_2.py",
+      "solucion": "soluciones/ej_2_2_distancias.py",
+      "puntos": 10,
+      "obligatorio": true,
+      "pistas": [
+        "La distancia euclidiana es el largo de la flecha que va de un punto al otro: la norma de la resta `a - b`.",
+        "Normalizar es dividir el vector por su propio largo. El resultado apunta igual pero mide 1. Ojo: si el largo es 0 no puedes dividir.",
+        "En comparar_metricas: calcula `an = normalizar(a)` y `bn = normalizar(b)`; el coseno es `np.dot(a, b) / (|a|·|b|)`, el producto punto normalizado es `np.dot(an, bn)` y la euclidiana normalizada es `distancia_euclidiana(an, bn)`. Devuelve los tres como `float` en un dict."
+      ]
+    },
+    {
+      "id": "2.3",
+      "titulo": "Matriz de similitud de todos contra todos",
+      "descripcion": "Implementa matriz_similitud(vectores) y par_mas_parecido(vectores) sin usar comun.",
+      "archivo": "ejercicios/ej_2_3_matriz.py",
+      "prueba": "pruebas/test_ej_2_3.py",
+      "solucion": "soluciones/ej_2_3_matriz.py",
+      "puntos": 10,
+      "obligatorio": true,
+      "pistas": [
+        "Si normalizas cada FILA para que mida 1, el coseno entre dos filas es simplemente su producto punto.",
+        "`np.linalg.norm(m, axis=1, keepdims=True)` te da el largo de cada fila como columna; divide la matriz por eso. Luego `m_norm @ m_norm.T` calcula todos los productos punto de una vez.",
+        "Para par_mas_parecido recorre solo `i < j` (así no comparas un vector consigo mismo ni repites pares) y guarda el máximo: `for i in range(n): for j in range(i + 1, n): ...`."
+      ]
+    },
+    {
+      "id": "2.4",
+      "titulo": "La frase más parecida (con embeddings reales)",
+      "descripcion": "Usa embed() de bge-m3 para ordenar frases candidatas por similitud con una consulta y devolver la más parecida.",
+      "archivo": "ejercicios/ej_2_4_frase_parecida.py",
+      "prueba": "pruebas/test_ej_2_4.py",
+      "solucion": "soluciones/ej_2_4_frase_parecida.py",
+      "puntos": 15,
+      "obligatorio": true,
+      "pistas": [
+        "Calcula los embeddings de la consulta y de todas las candidatas con UNA sola llamada: `embed([frase] + candidatas)`. La fila 0 es la consulta y el resto, las candidatas.",
+        "bge-m3 ya devuelve vectores normalizados, pero no lo des por hecho: usa la similitud coseno completa. Luego arma una lista de tuplas `(candidata, similitud)` y ordénala con `sorted(..., key=lambda t: t[1], reverse=True)`.",
+        "frase_mas_parecida solo tiene que llamar a `ranking(frase, candidatas)` y devolver el primer elemento. No olvides `if not candidatas: raise ValueError(...)` al inicio de ranking, y convertir cada similitud con `float(...)`."
+      ]
+    },
+    {
+      "id": "2.5",
+      "titulo": "Mini evaluación top-1 / top-3",
+      "descripcion": "Implementa posicion_correcta, tasa_top_k y fallos_top1 para medir si la frase correcta queda primera o entre las k primeras.",
+      "archivo": "ejercicios/ej_2_5_mini_evaluacion.py",
+      "prueba": "pruebas/test_ej_2_5.py",
+      "solucion": "soluciones/ej_2_5_mini_evaluacion.py",
+      "puntos": 10,
+      "obligatorio": true,
+      "pistas": [
+        "El puesto de la correcta es 1 más la cantidad de frases que tienen una similitud ESTRICTAMENTE mayor que la suya. Un empate no le gana.",
+        "Con numpy: `fila = np.asarray(similitudes, dtype=float)` y luego `np.sum(fila > fila[indice_correcto])`. Para la tasa, recorre `zip(sims, correctas)` y cuenta cuántos puestos son <= k.",
+        "`return int(np.sum(fila > fila[c])) + 1` para el puesto; `float(aciertos / len(correctas))` para la tasa; y en fallos_top1 usa `elegida = int(np.argmax(fila))` y guarda `(i, elegida, posicion_correcta(fila, c))` cuando `elegida != c`."
+      ]
+    }
+  ],
+  "caso": {
+    "archivo": "caso_practico.md",
+    "referencia": "soluciones/caso_referencia.md",
+    "entregables": [
+      "1. Lectura de la matriz de similitud",
+      "2. Anomalías detectadas y su causa",
+      "3. Elección del modelo de embeddings",
+      "4. Plan de migración y riesgos"
+    ],
+    "rubrica": [
+      {
+        "criterio": "Lectura de la matriz",
+        "descripcion": "Interpreta correctamente los valores (diagonal, simetría, pares más y menos parecidos) citando números concretos de la tabla.",
+        "max": 3
+      },
+      {
+        "criterio": "Detección de anomalías",
+        "descripcion": "Identifica la negación (M2-M4), el falso parecido por código (M5-M6) y el sinónimo bien capturado (M1-M3), y explica la causa de cada uno con conceptos del nivel.",
+        "max": 4
+      },
+      {
+        "criterio": "Elección del modelo",
+        "descripcion": "Elige un modelo coherente con las restricciones (multilingüe, 8 GB de RAM, sin GPU, local) y justifica con dimensiones, idiomas y costo, comparando al menos dos opciones de la tabla.",
+        "max": 3
+      },
+      {
+        "criterio": "Migración y riesgos",
+        "descripcion": "Explica que hay que re-calcular TODOS los embeddings con el nuevo modelo (no se pueden mezclar), propone cómo mitigar negación y códigos exactos y cómo comprobar que el cambio mejoró.",
+        "max": 3
+      }
+    ]
+  },
+  "examen": {
+    "num_preguntas": 12,
+    "minutos": 25,
+    "aprobado": 0.9
+  }
+}

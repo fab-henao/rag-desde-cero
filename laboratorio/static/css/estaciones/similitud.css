@@ -1,0 +1,257 @@
+/* Estación #similitud — estilos propios (se carga al montar la estación y se quita al salir). */
+
+/* separador de partes */
+.sim-parte {
+  display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  padding: 6px 2px 0; border-bottom: 1px solid var(--borde-2);
+}
+.sim-parte .n { font-family: var(--mono); font-size: 12px; color: var(--c-vector); letter-spacing: 0.12em; }
+.sim-parte h2 { font-family: var(--mono); font-size: 15px; letter-spacing: 0.1em; text-transform: uppercase; padding-bottom: 6px; }
+.sim-parte p { color: var(--texto-2); font-size: 13.5px; margin: 0 0 6px; flex: 1; min-width: 260px; }
+
+.sim-indice { display: flex; gap: 6px; flex-wrap: wrap; }
+.sim-indice a { text-decoration: none; }
+
+/* ---------------------------------------------------------------- parte 1 · plano */
+.sim-plano-envoltura { display: grid; gap: 10px; }
+.sim-plano { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; touch-action: none; user-select: none; }
+.sim-plano text { font-family: var(--mono); }
+.sim-plano .rejilla-l { stroke: #18223a; stroke-width: 1; }
+.sim-plano .eje { stroke: var(--borde-2); stroke-width: 1.5; }
+.sim-plano .num-eje { fill: var(--texto-3); font-size: 10px; }
+.sim-plano .tit-eje { fill: var(--texto-2); font-size: 11px; }
+.sim-plano .asa { cursor: grab; outline: none; }
+.sim-plano .asa:focus-visible .anillo, .sim-plano .asa:hover .anillo { stroke-width: 3; }
+.sim-plano.arrastrando .asa { cursor: grabbing; }
+.sim-plano .etq-vec { font-size: 13px; font-weight: 700; paint-order: stroke; stroke: #0a0e17; stroke-width: 4px; }
+.sim-plano .etq-chica { font-size: 11px; paint-order: stroke; stroke: #0a0e17; stroke-width: 4px; }
+
+.sim-herramientas { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--texto-2); }
+.sim-herramientas label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.sim-casos { display: flex; gap: 6px; flex-wrap: wrap; }
+.sim-casos .btn[aria-pressed="true"] { border-color: var(--c-consulta); color: var(--c-consulta); background: var(--c-consulta-10); }
+
+/* ---------------------------------------------------------------- parte 1 · la cuenta */
+.sim-cuenta { display: grid; gap: 8px; }
+.sim-paso {
+  border: 1px solid var(--borde); border-radius: var(--r); background: #0b111d; padding: 9px 12px;
+  display: grid; gap: 3px;
+}
+.sim-paso .titulo { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--texto-2); }
+.sim-paso .titulo b { color: var(--c-vector); margin-right: 4px; }
+.sim-paso .ecuacion { font-family: var(--mono); font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+.sim-paso .ecuacion .igual { color: var(--texto-3); margin: 0 4px; }
+.sim-paso .ecuacion .res { font-weight: 700; color: var(--texto); }
+.sim-paso.resultado { border-color: rgba(61, 220, 132, 0.45); }
+.sim-flecha-v { text-align: center; color: var(--texto-3); font-family: var(--mono); line-height: 1; font-size: 13px; }
+.va { color: var(--c-vector); }
+.vb { color: var(--c-consulta); }
+.vr { color: var(--c-top); }
+.vn { color: var(--c-error); }
+.vg { color: var(--texto-2); }
+.sim-medidor-fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: center; }
+.sim-angulo-grande { font-family: var(--mono); font-size: 24px; font-weight: 700; text-align: center; }
+.sim-angulo-grande small { display: block; font-size: 11px; letter-spacing: 0.08em; color: var(--texto-2); font-weight: 400; text-transform: uppercase; }
+.sim-aviso-cero { color: var(--c-error); font-size: 13px; }
+
+/* ---------------------------------------------------------------- parte 2 · 1024 dimensiones */
+.sim-entradas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+.sim-entradas label { display: grid; gap: 4px; }
+.sim-entradas input { width: 100%; }
+.sim-entradas input.campo-a { border-color: rgba(34, 211, 238, 0.6); }
+.sim-entradas input.campo-b { border-color: rgba(245, 180, 60, 0.7); }
+.sim-sugerencias { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12.5px; color: var(--texto-2); }
+.sim-sugerencias button { font-family: var(--sans); font-size: 12.5px; }
+
+.sim-1024 { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(280px, 1fr); gap: 14px; align-items: start; }
+.sim-fase { border: 1px solid var(--borde); border-radius: var(--r); background: #0b111d; padding: 10px 12px; min-width: 0; display: grid; gap: 8px; }
+.sim-fase + .sim-fase { margin-top: 10px; }
+.sim-fase .tiempo-etq { margin-bottom: 0; }
+.sim-filas { display: grid; gap: 4px; }
+.sim-fila { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px; align-items: center; }
+.sim-fila-etq { font-family: var(--mono); font-size: 11px; line-height: 1.3; color: var(--texto-2); text-align: right; }
+.sim-fila-etq b { display: block; font-size: 14px; }
+.sim-fila .lienzo { border: 1px solid var(--borde); border-radius: 3px; overflow: hidden; cursor: crosshair; }
+
+.sim-contador { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: center; }
+.sim-contador .suma { font-family: var(--mono); font-size: 26px; font-weight: 700; color: var(--c-top); min-width: 8ch; }
+.sim-contador .detalle { font-family: var(--mono); font-size: 12px; color: var(--texto-2); }
+.sim-contador .progreso { grid-column: 1 / -1; }
+
+.sim-division { font-family: var(--mono); font-size: 13px; text-align: center; line-height: 1.6; padding: 8px; border: 1px dashed var(--borde-2); border-radius: var(--r); }
+.sim-division .frac { display: inline-grid; vertical-align: middle; text-align: center; margin: 0 6px; }
+.sim-division .frac > span { white-space: nowrap; }
+.sim-division .frac > span:first-child { border-bottom: 1px solid var(--texto-2); padding: 0 6px; }
+.sim-misma { display: grid; gap: 6px; font-size: 13px; }
+.sim-misma .linea { font-family: var(--mono); font-size: 12.5px; background: #070a12; border: 1px solid var(--borde); border-radius: var(--r); padding: 6px 8px; overflow-wrap: anywhere; }
+.sim-verificado { font-family: var(--mono); font-size: 11.5px; color: var(--c-top); }
+.sim-detalles { border: 1px solid var(--borde); border-radius: var(--r); background: #0b111d; }
+.sim-detalles > summary { cursor: pointer; padding: 8px 12px; font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--texto-2); }
+.sim-detalles[open] > summary { color: var(--texto); border-bottom: 1px dashed var(--borde); }
+.sim-detalles .cuerpo { padding: 10px 12px; font-size: 13.5px; display: grid; gap: 8px; }
+.sim-tabla-dims { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.sim-tabla-dims table td, .sim-tabla-dims table th { padding: 4px 8px; }
+.sim-tabla-dims tr { cursor: pointer; }
+
+/* ---------------------------------------------------------------- parte 3 · experimentos */
+.sim-experimentos { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
+.sim-exp { border: 1px solid var(--borde); border-radius: var(--r); background: #0b111d; padding: 12px; display: grid; gap: 8px; align-content: start; }
+.sim-exp-cab { display: flex; gap: 8px; align-items: center; }
+.sim-exp-cab .num { font-family: var(--mono); font-size: 11px; color: var(--c-vector); }
+.sim-exp-cab .nombre { font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.sim-par { display: grid; gap: 4px; font-size: 13.5px; }
+.sim-par .frase { border-left: 3px solid; padding: 3px 8px; background: #070a12; border-radius: 0 3px 3px 0; }
+.sim-par .frase.a { border-color: var(--c-vector); }
+.sim-par .frase.b { border-color: var(--c-consulta); }
+.sim-regla { display: grid; gap: 4px; }
+.sim-regla svg { width: 100%; height: auto; display: block; overflow: visible; }
+.sim-regla .valor { font-family: var(--mono); font-size: 22px; font-weight: 700; }
+.sim-exp .experimento .prediccion { padding: 10px 12px; }
+.sim-exp .prediccion-pregunta { font-size: 14px; }
+.sim-exp .prediccion-opcion { font-size: 13px; padding: 6px 10px; }
+
+/* matriz */
+.sim-matriz { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: start; }
+.sim-frases { display: grid; gap: 6px; }
+.sim-frase-fila { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: center; }
+.sim-frase-fila .idx { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--c-vector); text-align: center; border: 1px solid var(--borde-2); border-radius: 3px; padding: 4px 0; }
+.sim-frase-fila.resaltada .idx { background: var(--c-top-10); border-color: var(--c-top); color: var(--c-top); }
+.sim-frase-fila.resaltada input { border-color: var(--c-top); }
+.sim-frase-fila input { width: 100%; }
+.sim-heatmap { width: 100%; max-width: 560px; height: auto; display: block; }
+.sim-heatmap text { font-family: var(--mono); }
+.sim-heatmap .celda { cursor: pointer; }
+.sim-heatmap .celda rect { stroke: #0a0e17; stroke-width: 2; transition: stroke 120ms; }
+.sim-heatmap .celda:hover rect, .sim-heatmap .celda:focus rect { stroke: var(--c-consulta); stroke-width: 2.5; }
+.sim-heatmap .celda:focus { outline: none; }
+
+/* historia */
+.sim-linea-tiempo { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; position: relative; }
+.sim-hito { border: 1px solid var(--borde); border-top: 3px solid var(--c-vector); border-radius: var(--r); background: #0b111d; padding: 10px 12px; display: grid; gap: 4px; align-content: start; font-size: 13.5px; }
+.sim-hito .anio { font-family: var(--mono); font-size: 12px; color: var(--c-vector); letter-spacing: 0.06em; }
+.sim-hito .tit { font-weight: 700; }
+.sim-hito .formula-mini { font-family: var(--mono); font-size: 12px; color: var(--c-consulta); }
+.sim-hito.hoy { border-top-color: var(--c-top); }
+.sim-hito.hoy .anio { color: var(--c-top); }
+.sim-demo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.sim-demo ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.sim-demo .formula { font-family: var(--mono); font-size: 13.5px; color: var(--c-consulta); background: #070a12; border: 1px solid var(--borde); border-radius: var(--r); padding: 6px 10px; margin: 4px 0; overflow-x: auto; }
+
+@media (max-width: 1100px) {
+  .sim-1024, .sim-matriz, .sim-demo { grid-template-columns: 1fr; }
+  .sim-linea-tiempo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .sim-entradas { grid-template-columns: 1fr; }
+  .sim-experimentos { grid-template-columns: 1fr; }
+  .sim-linea-tiempo { grid-template-columns: 1fr; }
+  .sim-tabla-dims { grid-template-columns: 1fr; }
+  .sim-medidor-fila { grid-template-columns: 1fr; }
+}
+
+/* ================================================================ ampliación (paneles 02, 05, 06, 07, 08, 09) */
+.sim-profundizar { margin-top: 12px; }
+.sim-profundizar > summary { color: var(--c-vector); }
+.sim-fase-cuerpo { display: grid; gap: 8px; min-width: 0; }
+
+/* panel 02 · tabla de cuatro medidas */
+.sim-tabla-metricas td, .sim-tabla-metricas th { padding: 4px 8px; font-size: 12.5px; }
+.sim-tabla-metricas .formula-td { font-family: var(--mono); font-size: 11px; color: var(--texto-3); }
+.sim-tabla-metricas .sentido { font-family: var(--mono); font-size: 15px; text-align: center; color: var(--texto-2); cursor: help; }
+.sim-tabla-metricas small { font-size: 10.5px; }
+
+/* chips de palabras (polisemia, orden invertido, top-3 por medida) */
+.sim-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.sim-chip { font-family: var(--mono); font-size: 12.5px; padding: 2px 8px; border: 1px solid var(--borde-2); border-radius: 3px; background: #070a12; }
+.sim-chip.objetivo { border-color: var(--c-consulta); color: var(--c-consulta); background: var(--c-consulta-10); font-weight: 700; }
+.sim-chip.vecina { border-color: var(--borde-2); color: var(--texto-2); }
+.sim-chip-n { font-size: 9.5px; color: var(--texto-2); margin-left: 2px; }
+.sim-chip.ok { border-color: rgba(61, 220, 132, 0.5); color: var(--c-top); }
+.sim-chip.cambia { border-color: var(--c-error); color: var(--c-error); background: var(--c-error-10); }
+
+/* panel 05 · grupos de barras */
+.sim-grupos { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.sim-grupo { border: 1px solid var(--borde); border-radius: var(--r); background: #070a12; padding: 8px 10px; display: grid; gap: 6px; align-content: start; }
+.sim-grupo-tit { font-size: 13px; }
+
+/* panel 06 · pooling */
+.sim-pool { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 0.8fr); gap: 10px; align-items: center; margin-bottom: 6px; }
+.sim-pool-col { display: grid; gap: 4px; min-width: 0; }
+.sim-pool-flecha { font-family: var(--mono); font-size: 11.5px; color: var(--texto-2); text-align: center; }
+.sim-pool-vec { font-size: 12px; border: 1px dashed var(--borde-2); border-radius: var(--r); padding: 4px 8px; overflow-wrap: anywhere; }
+.sim-punto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+
+/* panel 07 · histogramas de anisotropía */
+.sim-histos { width: 100%; max-width: 620px; height: auto; display: block; }
+.sim-histos text { font-family: var(--mono); }
+
+/* panel 08 · búsqueda matriz × consulta */
+.sim-busq-entrada { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.sim-busq-entrada input { width: 100%; }
+.sim-busq-lista { margin: 4px 0 0; padding-left: 28px; font-size: 13px; display: grid; gap: 2px; }
+.sim-busq-cuenta { font-size: 12.5px; color: var(--texto); background: #070a12; border: 1px solid var(--borde); border-radius: var(--r); padding: 6px 10px; min-height: 2.2em; overflow-wrap: anywhere; }
+.sim-mat-envoltura { display: grid; gap: 4px; }
+.sim-mat { position: relative; }
+.sim-mat-fila {
+  position: absolute; left: 0; right: 0; height: 30px;
+  display: grid; grid-template-columns: 26px minmax(120px, 1.1fr) minmax(120px, 1fr) 118px; gap: 8px; align-items: center;
+  border: 1px solid var(--borde); border-radius: var(--r); background: #0b111d; padding: 0 8px;
+  transition-property: top, opacity, border-color; transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sim-mat-fila.consulta { position: relative; border-color: rgba(245, 180, 60, 0.6); height: 32px; }
+.sim-mat-fila .idx { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--c-vector); text-align: center; }
+.sim-mat-fila.consulta .idx, .sim-mat-fila.consulta .txt { color: var(--c-consulta); }
+.sim-mat-fila .txt { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sim-mat-fila .cod .lienzo { border-radius: 2px; overflow: hidden; }
+.sim-mat-fila .pts { font-family: var(--mono); font-size: 12.5px; font-weight: 700; position: relative; }
+.sim-mat-fila.consulta .pts { font-weight: 400; font-size: 10.5px; color: var(--texto-3); text-transform: uppercase; letter-spacing: 0.08em; }
+.sim-mat-fila .pts-caja { position: relative; display: flex; align-items: center; height: 20px; padding-left: 6px; }
+.sim-mat-fila .barra-pts { position: absolute; left: 0; top: 3px; bottom: 3px; width: 0; background: rgba(61, 220, 132, 0.22); border-radius: 2px; }
+.sim-mat-fila.activa { border-color: var(--c-consulta); background: var(--c-consulta-10); }
+.sim-mat-fila.top { border-color: var(--c-top); background: var(--c-top-10); }
+.sim-mat-fila.top .pts { color: var(--c-top); }
+.sim-mat-fila.apagada { opacity: 0.4; }
+.sim-busq-top { display: grid; gap: 4px; }
+.sim-busq-res { display: grid; grid-template-columns: 34px 54px minmax(0, 1fr) auto; gap: 8px; align-items: center; border: 1px solid rgba(61, 220, 132, 0.45); border-radius: var(--r); background: var(--c-top-10); padding: 4px 8px; font-size: 13px; }
+.sim-busq-res .rango { font-family: var(--mono); font-weight: 700; color: var(--c-top); }
+.sim-busq-res .idx { font-size: 11.5px; color: var(--texto-2); }
+.sim-codigo { font-family: var(--mono); font-size: 12.5px; background: #070a12; border: 1px solid var(--borde); border-radius: var(--r); padding: 8px 10px; margin: 0; overflow-x: auto; color: var(--texto); }
+.sim-busq-exp { display: grid; gap: 10px; }
+.sim-tabla-busq td, .sim-tabla-busq th { padding: 4px 8px; font-size: 12.5px; }
+.sim-tabla-busq small { font-size: 10.5px; }
+
+/* panel 09 · caché semántica */
+.sim-cache-ctrl { display: grid; grid-template-columns: auto minmax(200px, 1fr); gap: 10px 16px; align-items: end; }
+.sim-cache-cont { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 8px 0; }
+.sim-cache-num { border: 1px solid var(--borde); border-radius: var(--r); background: #0b111d; padding: 8px 10px; display: grid; gap: 2px; }
+.sim-cache-num b { font-family: var(--mono); font-size: 22px; }
+.sim-cache-num span { font-size: 12px; color: var(--texto-2); }
+.sim-cache-tira { width: 100%; height: auto; display: block; }
+.sim-cache-tira text { font-family: var(--mono); }
+.sim-cache-pt { cursor: pointer; outline: none; }
+.sim-cache-pt:focus-visible circle, .sim-cache-pt:hover circle { stroke-width: 3; }
+.sim-cache-preg { font-weight: 700; }
+.sim-cache-comp { font-size: 20px; font-weight: 700; margin: 6px 0; }
+.sim-cache-res { font-size: 14px; }
+.sim-cache-tabla td, .sim-cache-tabla th { padding: 4px 8px; font-size: 12.5px; }
+.sim-cache-tabla tr.sel td { background: var(--c-consulta-10); }
+.sim-cache-propia { display: grid; gap: 6px; margin-top: 10px; }
+.sim-cache-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto; gap: 8px; }
+.sim-cache-form input { width: 100%; }
+
+@media (max-width: 1100px) {
+  .sim-mat-fila { grid-template-columns: 22px minmax(0, 1fr) 90px 92px; }
+}
+@media (max-width: 760px) {
+  .sim-pool { grid-template-columns: 1fr; }
+  .sim-cache-cont, .sim-cache-ctrl, .sim-cache-form { grid-template-columns: 1fr; }
+  .sim-mat-fila { grid-template-columns: 20px minmax(0, 1fr) 84px; }
+  .sim-mat-fila .cod { display: none; }
+  .sim-busq-res { grid-template-columns: 30px minmax(0, 1fr) auto; }
+  .sim-busq-res .idx { display: none; }
+}
+
+/* panel 10 · que la demostración no desborde en pantallas estrechas */
+.sim-demo > * { min-width: 0; }
+.sim-demo .mono { overflow-wrap: anywhere; }
+.sim-demo .btn { white-space: normal; text-align: left; max-width: 100%; }

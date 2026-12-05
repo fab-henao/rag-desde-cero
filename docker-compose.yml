@@ -1,0 +1,35 @@
+# Servicios del curso.
+#   docker compose up -d                  -> solo Qdrant (lo necesario)
+#   docker compose --profile extra up -d  -> Qdrant + Open WebUI (chat tipo ChatGPT con tus modelos locales)
+#
+# Ollama NO va aquí: en Windows se instala nativo para aprovechar tu GPU AMD.
+# Los contenedores lo alcanzan en http://host.docker.internal:11434
+
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant
+    ports:
+      - "6333:6333"   # API REST + panel web: http://localhost:6333/dashboard
+      - "6334:6334"   # API gRPC
+    volumes:
+      - qdrant_data:/qdrant/storage   # volumen de Docker (fuera de OneDrive a propósito)
+    restart: unless-stopped
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    profiles: ["extra"]
+    ports:
+      - "3000:8080"   # http://localhost:3000
+    environment:
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - openwebui_data:/app/backend/data
+    restart: unless-stopped
+
+volumes:
+  qdrant_data:
+  openwebui_data:

@@ -1,0 +1,16 @@
+# Qdrant de PRUEBA para el experimento de persistencia de la lección 0.3 (🔎 Profundizar).
+# Es un proyecto aparte (nombre n0_persistencia, puerto 6341, volumen n0_persistencia_datos):
+# puedes hacer restart / down / down -v aquí sin tocar NUNCA tu Qdrant de verdad (puerto 6333).
+#
+#   docker compose -f niveles/nivel_0_preparacion/docker/compose_persistencia.yml up -d
+#   docker compose -f niveles/nivel_0_preparacion/docker/compose_persistencia.yml down -v   (lo borra todo)
+name: n0_persistencia
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports:
+      - "6341:6333"
+    volumes:
+      - datos:/qdrant/storage
+volumes:
+  datos:

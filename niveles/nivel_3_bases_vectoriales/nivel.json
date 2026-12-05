@@ -1,0 +1,107 @@
+{
+  "nivel": 3,
+  "slug": "nivel_3_bases_vectoriales",
+  "titulo": "Búsqueda semántica y bases de datos vectoriales",
+  "descripcion": "Pasas de comparar dos vectores a buscar entre miles: construyes tu propia mini base vectorial con numpy, mides cuánto cuesta buscar por fuerza bruta y aprendes a guardar, filtrar, actualizar y borrar vectores en Qdrant.",
+  "insignia": "Guardián/a de vectores",
+  "horas_estimadas": 8,
+  "requiere": ["ollama", "qdrant"],
+  "objetivos": [
+    "Al terminar sabrás explicar con un ejemplo por qué la búsqueda por palabras falla donde la búsqueda semántica acierta (y al revés).",
+    "Sabrás qué es el top-k y cómo se obtiene con una búsqueda exacta por fuerza bruta.",
+    "Sabrás construir una mini base vectorial con numpy que agrega vectores y busca los k más parecidos.",
+    "Sabrás estimar el coste de buscar (N × d operaciones) y la memoria que ocupan tus vectores (N × d × 4 bytes).",
+    "Sabrás explicar por qué existen las bases vectoriales: persistencia, escala, filtros y búsqueda aproximada (ANN).",
+    "Sabrás contar con tus palabras cómo funciona HNSW y qué significa cambiar un poco de recall por mucha velocidad.",
+    "Sabrás crear colecciones en Qdrant, insertar puntos (id + vector + payload), buscar con query_points, filtrar por payload, recorrer con scroll, actualizar y borrar.",
+    "Sabrás elegir entre Qdrant, Chroma, pgvector, FAISS, Milvus y Weaviate según el proyecto."
+  ],
+  "lecciones": [
+    {"archivo": "lecciones/01_palabras_vs_significado.py", "titulo": "Palabras vs. significado: tu primer buscador semántico", "minutos": 35},
+    {"archivo": "lecciones/02_mini_base_vectorial.py", "titulo": "Tu propia mini base vectorial con numpy", "minutos": 45},
+    {"archivo": "lecciones/03_cuanto_cuesta_buscar.py", "titulo": "¿Cuánto cuesta buscar? Fuerza bruta vs. búsqueda aproximada", "minutos": 55},
+    {"archivo": "lecciones/04_qdrant_primeros_pasos.py", "titulo": "Qdrant: primeros pasos (colección, puntos y búsqueda)", "minutos": 55},
+    {"archivo": "lecciones/05_qdrant_filtros_y_payload.py", "titulo": "Qdrant: filtros, payload, actualizar y borrar", "minutos": 50}
+  ],
+  "ejercicios": [
+    {
+      "id": "3.1",
+      "titulo": "Búsqueda por palabras clave",
+      "descripcion": "Implementa un buscador que ordena textos según cuántas palabras comparten con la consulta y devuelve el top-k.",
+      "archivo": "ejercicios/ej_3_1_busqueda_por_palabras.py",
+      "prueba": "pruebas/test_ej_3_1.py",
+      "solucion": "soluciones/ej_3_1_busqueda_por_palabras.py",
+      "puntos": 10,
+      "obligatorio": true,
+      "pistas": [
+        "Ya tienes la función `palabras(texto)` que devuelve un conjunto. Con dos conjuntos, el operador `&` te da las palabras que tienen en común.",
+        "Recorre los textos con `enumerate` y arma una lista de pares `(indice, coincidencias)`, saltándote los que tienen 0 coincidencias. Después ordénala.",
+        "Para ordenar de más a menos coincidencias y, si empatan, por índice menor: `pares.sort(key=lambda p: (-p[1], p[0]))`. Al final devuelve `pares[:k]`."
+      ]
+    },
+    {
+      "id": "3.2",
+      "titulo": "Tu clase MiniBaseVectorial",
+      "descripcion": "Completa una clase que guarda textos con sus vectores y busca los k más parecidos por similitud coseno, usando numpy.",
+      "archivo": "ejercicios/ej_3_2_mini_base_vectorial.py",
+      "prueba": "pruebas/test_ej_3_2.py",
+      "solucion": "soluciones/ej_3_2_mini_base_vectorial.py",
+      "puntos": 15,
+      "obligatorio": true,
+      "pistas": [
+        "Si normalizas cada vector al guardarlo (dividirlo por su longitud), la similitud coseno se convierte en un simple producto punto.",
+        "Guarda los vectores normalizados en una matriz (una fila por texto). Para agregar más filas usa `np.vstack`. La búsqueda es `self.vectores @ consulta_normalizada`, que da una similitud por fila.",
+        "`orden = np.argsort(-sims)[:k]` te da los índices de mayor a menor similitud. Devuelve `[(self.textos[i], float(sims[i])) for i in orden]`. No olvides el caso de base vacía y el `ValueError`."
+      ]
+    },
+    {
+      "id": "3.3",
+      "titulo": "Qdrant con vectores inventados",
+      "descripcion": "Crea una colección de 4 dimensiones, inserta bebidas de Nébula Café con su payload y busca con filtros por categoría y precio.",
+      "archivo": "ejercicios/ej_3_3_qdrant_basico.py",
+      "prueba": "pruebas/test_ej_3_3.py",
+      "solucion": "soluciones/ej_3_3_qdrant_basico.py",
+      "puntos": 15,
+      "obligatorio": true,
+      "pistas": [
+        "Revisa la lección 4: `cliente.create_collection(collection_name=..., vectors_config=VectorParams(size=..., distance=Distance.COSINE))`. Si la colección ya existe, bórrala antes con `delete_collection`.",
+        "Cada producto se convierte en `PointStruct(id=p['id'], vector=p['vector'], payload={...})`. El payload es el diccionario SIN las claves 'id' y 'vector'. Luego `cliente.upsert(collection_name=..., points=[...])`.",
+        "Para filtrar arma una lista de condiciones: `FieldCondition(key='categoria', match=MatchValue(value=categoria))` y `FieldCondition(key='precio', range=Range(lte=precio_max))`. Pásalas como `query_filter=Filter(must=condiciones)` a `query_points` (o `None` si no hay condiciones)."
+      ]
+    },
+    {
+      "id": "3.4",
+      "titulo": "Buscador semántico de la FAQ",
+      "descripcion": "Indexa las preguntas frecuentes de Nébula Café en Qdrant con embeddings reales de Ollama y busca por significado.",
+      "archivo": "ejercicios/ej_3_4_buscador_semantico.py",
+      "prueba": "pruebas/test_ej_3_4.py",
+      "solucion": "soluciones/ej_3_4_buscador_semantico.py",
+      "puntos": 20,
+      "obligatorio": true,
+      "pistas": [
+        "Primero calcula todos los embeddings de una vez: `vectores = embed([f['texto'] for f in fichas])`. El número de dimensiones es `vectores.shape[1]`: úsalo como `size` de la colección.",
+        "Cada ficha es un punto: `PointStruct(id=f['id'], vector=v.tolist(), payload={'pregunta': ..., 'respuesta': ..., 'texto': ...})`. Recuerda recrear la colección para que no se acumulen datos viejos.",
+        "Para buscar: `cliente.query_points(collection_name=coleccion, query=embed(consulta)[0].tolist(), limit=k, with_payload=True).points` y devuelve `[{**p.payload, 'score': p.score} for p in puntos]`."
+      ]
+    }
+  ],
+  "caso": {
+    "archivo": "caso_practico.md",
+    "referencia": "soluciones/caso_referencia.md",
+    "entregables": [
+      "1. Qué guardo en cada punto",
+      "2. Filtros e índices de payload",
+      "3. Métrica de distancia",
+      "4. Estimación de memoria",
+      "5. Tecnología elegida y por qué"
+    ],
+    "rubrica": [
+      {"criterio": "Diseño del punto", "descripcion": "Define qué texto se convierte en vector, qué id usa y qué campos de payload guarda, justificando para qué sirve cada campo.", "max": 3},
+      {"criterio": "Filtros", "descripcion": "Identifica los filtros que piden los requisitos (idioma, disponibilidad, sucursal, año, etc.), explica que van en el payload y propone índices de payload con el tipo correcto.", "max": 3},
+      {"criterio": "Métrica", "descripcion": "Elige una métrica coherente con el modelo de embeddings (coseno) y explica por qué.", "max": 2},
+      {"criterio": "Memoria", "descripcion": "Calcula bien N × d × 4 bytes para 500.000 vectores de 1024 dimensiones (≈ 2,05 GB) y considera el extra del índice, el payload o el crecimiento.", "max": 3},
+      {"criterio": "Elección de tecnología", "descripcion": "Compara al menos dos alternativas (Qdrant, pgvector, Chroma, FAISS, Milvus, Weaviate) y justifica la elección con los requisitos del caso.", "max": 3}
+    ]
+  },
+  "examen": {"num_preguntas": 12, "minutos": 20, "aprobado": 0.9}
+}

@@ -1,0 +1,25 @@
+{
+  "descripcion": "Conjunto de evaluación para medir la calidad de la búsqueda (retrieval) y de las respuestas sobre los documentos de Nébula Café. 'debe_contener' es un fragmento literal que aparece en el trozo correcto; 'fuente' es el archivo donde está la respuesta.",
+  "preguntas": [
+    {"id": "e01", "pregunta": "¿Cuánto cuesta el Café Aurora?", "fuente": "menu.md", "debe_contener": "$3.900", "respuesta_ideal": "El Café Aurora cuesta $3.900."},
+    {"id": "e02", "pregunta": "¿Qué ingredientes lleva el Eclipse?", "fuente": "menu.md", "debe_contener": "tónica", "respuesta_ideal": "Cold brew con agua tónica y piel de naranja, servido con hielo."},
+    {"id": "e03", "pregunta": "¿Puedo entrar con mi perro al local de Barrio Italia?", "fuente": "preguntas_frecuentes.md", "debe_contener": "solo pueden estar en la terraza", "respuesta_ideal": "Sí, pero en Barrio Italia las mascotas solo pueden estar en la terraza."},
+    {"id": "e04", "pregunta": "La máquina muestra el código E-47, ¿qué significa?", "fuente": "maquina_vesta_3000.md", "debe_contener": "caudalímetro", "respuesta_ideal": "Fallo del caudalímetro del grupo 2: se puede seguir con el grupo 1 y hay que llamar al servicio técnico."},
+    {"id": "e05", "pregunta": "¿Cuántos días libres al año me corresponden por vacaciones?", "fuente": "politicas_empleados.md", "debe_contener": "15 días hábiles", "respuesta_ideal": "15 días hábiles al año, más 1 día extra por cada 3 años de antigüedad."},
+    {"id": "e06", "pregunta": "¿En qué fecha nació la empresa?", "fuente": "historia.md", "debe_contener": "14 de marzo de 2019", "respuesta_ideal": "El 14 de marzo de 2019."},
+    {"id": "e07", "pregunta": "¿Cuántos puntos necesito juntar para que me regalen una bebida?", "fuente": "preguntas_frecuentes.md", "debe_contener": "50 órbitas", "respuesta_ideal": "50 órbitas para una bebida clásica gratis."},
+    {"id": "e08", "pregunta": "¿Dónde encuentro la contraseña de internet?", "fuente": "preguntas_frecuentes.md", "debe_contener": "ticket", "respuesta_ideal": "La clave del wifi viene impresa en el ticket de compra."},
+    {"id": "e09", "pregunta": "¿Con cuánto tiempo de aviso tengo que pedir un cambio de turno?", "fuente": "politicas_empleados.md", "debe_contener": "48 horas de anticipación", "respuesta_ideal": "Con al menos 48 horas de anticipación, en la app Constelación."},
+    {"id": "e10", "pregunta": "La cafetera se bloqueó con el error E-58, ¿qué hago?", "fuente": "maquina_vesta_3000.md", "debe_contener": "Bloqueo por falta de mantenimiento", "respuesta_ideal": "Hay que descalcificar la caldera; no se desbloquea hasta hacerlo."},
+    {"id": "e11", "pregunta": "¿Me cobran más si pido leche de avena?", "fuente": "menu.md", "debe_contener": "$400 adicionales", "respuesta_ideal": "Sí, $400 adicionales."},
+    {"id": "e12", "pregunta": "¿Cómo se distribuyen las propinas?", "fuente": "politicas_empleados.md", "debe_contener": "partes iguales", "respuesta_ideal": "Cada semana, en partes iguales entre todo el equipo del local, incluida cocina y limpieza."},
+    {"id": "e13", "pregunta": "¿En qué ciudad se tuesta el café?", "fuente": "sostenibilidad.md", "debe_contener": "Quilpué", "respuesta_ideal": "En la tostaduría El Observatorio, en Quilpué."},
+    {"id": "e14", "pregunta": "¿Hay alguna rebaja si llevo mi propio termo?", "fuente": "sostenibilidad.md", "debe_contener": "$200", "respuesta_ideal": "Sí, $200 de descuento en cualquier bebida."},
+    {"id": "e15", "pregunta": "¿Cuántos gramos de café se usan para un espresso?", "fuente": "maquina_vesta_3000.md", "debe_contener": "18 g", "respuesta_ideal": "18 g de café molido para obtener 36 g de bebida."},
+    {"id": "e16", "pregunta": "¿Qué beneficio da el nivel Supernova?", "fuente": "preguntas_frecuentes.md", "debe_contener": "nivel Supernova", "respuesta_ideal": "Un 10 % de descuento permanente durante el año siguiente."},
+    {"id": "e17", "pregunta": "¿Qué código de cliente doy al llamar al soporte técnico?", "fuente": "maquina_vesta_3000.md", "debe_contener": "NB-2207", "respuesta_ideal": "El código de cliente NB-2207."},
+    {"id": "e18", "pregunta": "¿De qué países viene el grano de café?", "fuente": "sostenibilidad.md", "debe_contener": "Altos del Huila", "respuesta_ideal": "De Colombia (Altos del Huila, 60 %) y Perú (Flor de Cajamarca, 40 %)."},
+    {"id": "e19", "pregunta": "Soy alérgico a las nueces, ¿las bebidas son seguras?", "fuente": "menu.md", "debe_contener": "trazas de frutos secos", "respuesta_ideal": "Todas las bebidas pueden contener trazas de frutos secos por la lanza de vapor compartida."},
+    {"id": "e20", "pregunta": "¿Cuál es la capital de Francia?", "fuente": null, "debe_contener": null, "fuera_de_dominio": true, "respuesta_ideal": "No está en los documentos."}
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "nivel": 6,
+  "slug": "nivel_6_proyecto_final",
+  "titulo": "Proyecto final: chat con tus documentos",
+  "descripcion": "Juntas todo lo aprendido en una app de chat local con Streamlit: ingesta incremental de tus propios archivos, conversación con memoria que entiende preguntas de seguimiento, respuestas en streaming con fuentes y una evaluación propia para medir cuánto funciona.",
+  "insignia": "Maestro/a RAG",
+  "horas_estimadas": 14,
+  "requiere": [
+    "ollama",
+    "qdrant"
+  ],
+  "objetivos": [
+    "Al terminar sabrás dibujar la arquitectura de una app RAG y separar la ingesta (offline) de la consulta (online).",
+    "Sabrás construir una interfaz de chat con Streamlit: st.chat_input, st.chat_message, st.session_state, st.write_stream, barra lateral y file_uploader.",
+    "Sabrás mantener el historial de la conversación y reformular preguntas de seguimiento ('¿y cuánto cuesta?') en preguntas autónomas antes de buscar.",
+    "Sabrás hacer una ingesta incremental con hash del contenido e ids estables para no duplicar ni recalcular embeddings de más.",
+    "Sabrás mostrar las fuentes con su score y exponer parámetros configurables (k, búsqueda híbrida, modelo).",
+    "Sabrás evaluar tu propia app con un set de preguntas (hit@k), documentar tus decisiones y elegir los siguientes pasos del mundo real.",
+    "Sabrás proteger tu app: permisos en el filtro de Qdrant (no en el prompt), Qdrant cerrado a la red y con API key, y defensas contra la inyección de instrucciones.",
+    "Sabrás preparar tu app para fallos (timeouts, reintentos, plan B) y registrar cada consulta para medir p50/p95 y encontrar las peores."
+  ],
+  "lecciones": [
+    {
+      "archivo": "lecciones/01_arquitectura.py",
+      "titulo": "Arquitectura de una app RAG: ingesta offline vs consulta online",
+      "minutos": 35
+    },
+    {
+      "archivo": "lecciones/02_conversacion_con_memoria.py",
+      "titulo": "Conversación con memoria: reformular preguntas de seguimiento",
+      "minutos": 45
+    },
+    {
+      "archivo": "lecciones/03_ingesta_incremental.py",
+      "titulo": "Ingesta incremental con hash e ids estables",
+      "minutos": 45
+    },
+    {
+      "archivo": "lecciones/04_paso1_chat_basico.py",
+      "titulo": "Paso 1 (Streamlit): un chat que recuerda",
+      "minutos": 30
+    },
+    {
+      "archivo": "lecciones/05_paso2_chat_rag.py",
+      "titulo": "Paso 2 (Streamlit): RAG en streaming con fuentes",
+      "minutos": 45
+    },
+    {
+      "archivo": "lecciones/06_paso3_barra_lateral.py",
+      "titulo": "Paso 3 (Streamlit): barra lateral, subir archivos y memoria",
+      "minutos": 45
+    },
+    {
+      "archivo": "lecciones/07_evalua_tu_rag.py",
+      "titulo": "Evalúa tu RAG con tu propio set de preguntas",
+      "minutos": 40
+    },
+    {
+      "archivo": "lecciones/08_versiones_y_fechas.py",
+      "titulo": "Dos versiones del mismo documento: fechas y conflictos",
+      "minutos": 25
+    },
+    {
+      "archivo": "lecciones/09_permisos_y_seguridad.py",
+      "titulo": "Permisos y seguridad: el filtro, no el prompt; tu Qdrant expuesto",
+      "minutos": 35
+    },
+    {
+      "archivo": "lecciones/10_inyeccion_de_instrucciones.py",
+      "titulo": "Inyección de instrucciones: cuando un documento da órdenes",
+      "minutos": 30
+    },
+    {
+      "archivo": "lecciones/11_fallos_y_registro.py",
+      "titulo": "Cuando algo falla: reintentos, modelo frío y registro de consultas",
+      "minutos": 35
+    },
+    {
+      "archivo": "lecciones/12_profundizar_operar_qdrant.py",
+      "titulo": "🔎 Opcional: alias, snapshots, RAM vs disco, shards y réplicas",
+      "minutos": 45
+    },
+    {
+      "archivo": "lecciones/13_profundizar_router_y_cache.py",
+      "titulo": "🔎 Opcional: router y caché de respuestas",
+      "minutos": 35
+    },
+    {
+      "archivo": "lecciones/14_profundizar_agente.py",
+      "titulo": "🔎 Opcional: un agente que decide cuándo buscar",
+      "minutos": 30
+    }
+  ],
+  "ejercicios": [
+    {
+      "id": "6.1",
+      "titulo": "Mensajes para reformular una pregunta de seguimiento",
+      "descripcion": "Construye los mensajes (system + user) que le piden al LLM convertir '¿y cuánto cuesta?' en una pregunta autónoma, usando solo los últimos turnos del historial.",
+      "archivo": "ejercicios/ej_6_1_reformular.py",
+      "prueba": "pruebas/test_ej_6_1.py",
+      "solucion": "soluciones/ej_6_1_reformular.py",
+      "puntos": 10,
+      "obligatorio": true,
+      "pistas": [
+        "Si el historial está vacío no hay nada que reformular: devuelve una lista vacía antes de hacer cualquier otra cosa.",
+        "Recorta el historial con un slice negativo: `historial[-2 * max_turnos:]` (cada turno son 2 mensajes: usuario y asistente). Luego transforma cada mensaje en una línea 'Usuario: ...' o 'Asistente: ...'.",
+        "Une las líneas con '\\n' y arma el texto así: 'HISTORIAL:\\n' + líneas + '\\n\\nPREGUNTA DE SEGUIMIENTO: ' + pregunta + '\\n\\nPREGUNTA AUTÓNOMA:'. Devuelve [{'role': 'system', 'content': SISTEMA_REFORMULAR}, {'role': 'user', 'content': texto}]."
+      ]
+    },
+    {
+      "id": "6.2",
+      "titulo": "¿Qué documentos hay que (re)indexar?",
+      "descripcion": "Calcula el hash SHA-256 del contenido y devuelve solo los documentos nuevos o cambiados respecto a los hashes guardados.",
+      "archivo": "ejercicios/ej_6_2_ingesta_incremental.py",
+      "prueba": "pruebas/test_ej_6_2.py",
+      "solucion": "soluciones/ej_6_2_ingesta_incremental.py",
+      "puntos": 10,
+      "obligatorio": true,
+      "pistas": [
+        "Para el hash: `hashlib.sha256(...)` necesita bytes, no texto. Convierte con `.encode('utf-8')` y pide el resultado en hexadecimal con `.hexdigest()`.",
+        "Recorre los documentos en orden. Para cada uno calcula su hash y búscalo en el diccionario con `hashes_guardados.get(doc['fuente'])`: si da None es nuevo; si es distinto, cambió.",
+        "No modifiques el diccionario original: crea uno nuevo con `{**doc, 'hash': h}` y añádelo a la lista de resultado solo si `hashes_guardados.get(doc['fuente']) != h`."
+      ]
+    },
+    {
+      "id": "6.3",
+      "titulo": "Responder dentro de una conversación",
+      "descripcion": "Usa el historial para reformular la pregunta, busca en la colección n6_ejercicio y responde con comun, devolviendo la pregunta autónoma, la respuesta y las fuentes.",
+      "archivo": "ejercicios/ej_6_3_conversacion.py",
+      "prueba": "pruebas/test_ej_6_3.py",
+      "solucion": "soluciones/ej_6_3_conversacion.py",
+      "puntos": 15,
+      "obligatorio": true,
+      "pistas": [
+        "Son tres pasos: (1) obtener la pregunta autónoma, (2) buscar trozos con esa pregunta, (3) responder con esos trozos. Si el historial está vacío, la pregunta autónoma es la misma pregunta.",
+        "Para el paso 1 ya tienes `mensajes_reformulacion(historial, pregunta)` y `limpiar(texto, pregunta)`. Pásale los mensajes a `chat(mensajes, temperatura=0.0)`.",
+        "Paso 2: `buscar(autonoma, k=k, coleccion=COLECCION_EJERCICIO)`. Paso 3: `responder(autonoma, trozos, temperatura=0.0)`. Devuelve {'pregunta_autonoma': autonoma, 'respuesta': texto, 'fuentes': [t['fuente'] for t in trozos], 'trozos': trozos}."
+      ]
+    },
+    {
+      "id": "6.4",
+      "titulo": "El plan completo de una ingesta incremental",
+      "descripcion": "Además de lo nuevo o cambiado, devuelve qué fuentes hay que borrar ANTES del upsert (las cambiadas) y cuáles se eliminaron de la carpeta.",
+      "archivo": "ejercicios/ej_6_4_plan_ingesta.py",
+      "prueba": "pruebas/test_ej_6_4.py",
+      "solucion": "soluciones/ej_6_4_plan_ingesta.py",
+      "puntos": 10,
+      "obligatorio": false,
+      "pistas": [
+        "Recorre los documentos una sola vez. Para cada uno compara su hash con `hashes_guardados.get(doc['fuente'])`: igual → sin_cambios; None → nuevo; distinto → cambiado.",
+        "Un CAMBIADO va a dos listas: 'borrar_antes' (su fuente) e 'indexar' (la copia con hash). Un NUEVO solo va a 'indexar'.",
+        "Las eliminadas son las fuentes de `hashes_guardados` que no están en {d['fuente'] for d in documentos}: `sorted(f for f in hashes_guardados if f not in presentes)`."
+      ]
+    }
+  ],
+  "caso": {
+    "archivo": "caso_practico.md",
+    "referencia": "soluciones/caso_referencia.md",
+    "entregables": [
+      "1. Tema y documentos",
+      "2. Mi set de evaluación (10 preguntas)",
+      "3. Resultados de hit@k",
+      "4. Decisiones de diseño",
+      "5. Limitaciones y próximos pasos"
+    ],
+    "rubrica": [
+      {
+        "criterio": "Corpus y alcance",
+        "descripcion": "Eligió un tema propio, describe los documentos (cantidad, formato, tamaño aproximado) y explica qué preguntas debería poder responder la app y cuáles no.",
+        "max": 2
+      },
+      {
+        "criterio": "Set de evaluación",
+        "descripcion": "10 preguntas propias con fuente esperada y fragmento literal 'debe_contener'; incluye variedad (datos exactos, paráfrasis, seguimiento de conversación y al menos una fuera de dominio).",
+        "max": 3
+      },
+      {
+        "criterio": "Medición hit@k",
+        "descripcion": "Reporta hit@k con números concretos para al menos dos configuraciones (por ejemplo semántica vs híbrida, o dos valores de k) y analiza las preguntas que fallaron.",
+        "max": 3
+      },
+      {
+        "criterio": "Decisiones justificadas",
+        "descripcion": "Registro de decisiones con modelo/dimensión, métrica, cuantización, troceado, k, híbrida, reranking, umbral y LLM: para cada una, la alternativa descartada, la evidencia medida (o 'no medido') y el costo de revertirla, reconociendo que dimensión y métrica son las más caras de cambiar.",
+        "max": 4
+      },
+      {
+        "criterio": "Limitaciones y próximos pasos",
+        "descripcion": "Identifica limitaciones reales observadas (modelo pequeño, latencia, formatos, privacidad) y propone próximos pasos concretos y priorizados.",
+        "max": 3
+      }
+    ]
+  },
+  "examen": {
+    "num_preguntas": 12,
+    "minutos": 25,
+    "aprobado": 0.9
+  }
+}

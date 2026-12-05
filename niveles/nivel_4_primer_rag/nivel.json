@@ -1,0 +1,148 @@
+{
+  "nivel": 4,
+  "slug": "nivel_4_primer_rag",
+  "titulo": "Tu primer RAG: chunking y pipeline completo",
+  "descripcion": "Construyes un RAG de punta a punta con los documentos de Nébula Café: cargas y troceas los documentos, los indexas en Qdrant con metadatos, armas el prompt con contexto numerado y generas respuestas con citas que saben decir \"no lo encuentro\".",
+  "insignia": "Constructor/a de RAG",
+  "horas_estimadas": 9,
+  "requiere": [
+    "ollama",
+    "qdrant"
+  ],
+  "objetivos": [
+    "Al terminar sabrás cargar documentos .md, .txt y .pdf y dejarlos listos para un RAG.",
+    "Sabrás explicar por qué se trocean los documentos (límite de contexto y precisión) y comparar estrategias: tamaño fijo, por párrafos, con solapamiento, respetando Markdown y con encabezado contextual.",
+    "Sabrás elegir un tamaño de trozo razonable y explicar qué se gana y qué se pierde con trozos chicos o grandes.",
+    "Sabrás indexar trozos en Qdrant con metadatos (fuente, sección) y recuperar los top-k, con o sin filtro.",
+    "Sabrás construir el prompt de un RAG con contexto numerado, generar respuestas con citas [n] y usar streaming.",
+    "Sabrás hacer que el asistente responda \"no lo encuentro\" cuando no hay información (umbral + regla del prompt).",
+    "Sabrás diagnosticar si una mala respuesta es un fallo de recuperación o de generación.",
+    "Sabrás detectar trampas silenciosas (mojibake, PDFs sin limpiar, trozos basura o duplicados, recorte por num_ctx, versiones viejas) y medir dónde se va el tiempo de tu RAG."
+  ],
+  "lecciones": [
+    {
+      "archivo": "lecciones/01_cargar_documentos.py",
+      "titulo": "Cargar documentos (.md, .txt y .pdf)",
+      "minutos": 35
+    },
+    {
+      "archivo": "lecciones/02_chunking.py",
+      "titulo": "Trocear documentos: cinco estrategias comparadas",
+      "minutos": 70
+    },
+    {
+      "archivo": "lecciones/03_indexar.py",
+      "titulo": "Indexar trozos con metadatos en Qdrant",
+      "minutos": 45
+    },
+    {
+      "archivo": "lecciones/04_pipeline_rag.py",
+      "titulo": "El pipeline completo: recuperar, aumentar, generar",
+      "minutos": 70
+    },
+    {
+      "archivo": "lecciones/05_citas_y_no_se.py",
+      "titulo": "Citas, \"no lo encuentro\" y diagnóstico de fallos",
+      "minutos": 50
+    }
+  ],
+  "ejercicios": [
+    {
+      "id": "4.1",
+      "titulo": "Trocear por tamaño fijo sin partir palabras",
+      "descripcion": "Escribe trocear_fijo(texto, tamano, solapamiento): trozos de como máximo `tamano` caracteres, en palabras completas y con solapamiento.",
+      "archivo": "ejercicios/ej_4_1_trocear_fijo.py",
+      "prueba": "pruebas/test_ej_4_1.py",
+      "solucion": "soluciones/ej_4_1_trocear_fijo.py",
+      "puntos": 10,
+      "obligatorio": true,
+      "pistas": [
+        "Trabaja con la lista de palabras (texto.split()) y ve armando una lista `actual` con las palabras del trozo en curso. Usa _largo(actual + [palabra]) para saber si la palabra nueva cabe.",
+        "Cuando la palabra no cabe: guarda \" \".join(actual) en la lista de trozos y calcula la cola recorriendo reversed(actual[1:]) (así nunca repites la primera palabra); para en cuanto _largo([anterior] + cola) supere `solapamiento`.",
+        "Después de calcular la cola: while cola and _largo(cola + [palabra]) > tamano: cola.pop(0). Luego actual = cola + [palabra]. La condición para agregar sin cerrar es: `if not actual or _largo(actual + [palabra]) <= tamano` (el `not actual` deja pasar una palabra gigante sola). Al final, agrega el último trozo si `actual` no está vacío."
+      ]
+    },
+    {
+      "id": "4.2",
+      "titulo": "Trocear por párrafos agrupando hasta un máximo",
+      "descripcion": "Escribe trocear_por_parrafos(texto, tamano_max): separa por líneas en blanco y agrupa párrafos consecutivos sin pasarte del máximo.",
+      "archivo": "ejercicios/ej_4_2_trocear_parrafos.py",
+      "prueba": "pruebas/test_ej_4_2.py",
+      "solucion": "soluciones/ej_4_2_trocear_parrafos.py",
+      "puntos": 10,
+      "obligatorio": true,
+      "pistas": [
+        "Primero consigue la lista de párrafos limpia: [p.strip() for p in re.split(r\"\\n\\s*\\n\", texto) if p.strip()]. Imprímela con menu.md para verla.",
+        "Guarda el trozo en curso en un string `actual`. Para cada párrafo hay 4 casos, en este orden: (1) el párrafo solo ya es demasiado largo, (2) `actual` está vacío, (3) el párrafo cabe en `actual`, (4) no cabe.",
+        "Caso 1: if actual: trozos.append(actual); actual = \"\"; luego trozos.extend(cortar_en_palabras(parrafo, tamano_max)). Caso 3: if len(actual) + 2 + len(parrafo) <= tamano_max: actual = actual + \"\\n\\n\" + parrafo. Caso 4: trozos.append(actual); actual = parrafo."
+      ]
+    },
+    {
+      "id": "4.3",
+      "titulo": "El prompt del RAG: contexto numerado y citas",
+      "descripcion": "Escribe formatear_contexto(trozos), construir_mensajes(pregunta, trozos) y extraer_citas(respuesta).",
+      "archivo": "ejercicios/ej_4_3_prompt_rag.py",
+      "prueba": "pruebas/test_ej_4_3.py",
+      "solucion": "soluciones/ej_4_3_prompt_rag.py",
+      "puntos": 10,
+      "obligatorio": true,
+      "pistas": [
+        "Para numerar desde 1 usa enumerate(trozos, start=1). Arma una lista de bloques y únela al final con \"\\n\\n\".join(bloques); así no queda una línea en blanco sobrante al final.",
+        "Para la sección: t.get(\"seccion\") devuelve None si no existe y \"\" si está vacía; ambos son falsos en un if. El mensaje user es f\"CONTEXTO:\\n{contexto}\\n\\nPREGUNTA: {pregunta}\".",
+        "Para las citas: re.findall(r\"\\[(\\d+(?:\\s*,\\s*\\d+)*)\\]\", respuesta) devuelve el contenido de cada corchete (por ejemplo '1, 3'). Sepáralo con .split(\",\"), convierte cada parte con int() (int ignora los espacios), guarda todo en un set y devuelve sorted(...)."
+      ]
+    },
+    {
+      "id": "4.4",
+      "titulo": "Tu RAG completo con Ollama y Qdrant",
+      "descripcion": "Escribe indexar_corpus(), fuentes_unicas(trozos) y rag_completo(pregunta) -> {respuesta, fuentes} usando comun y la colección n4_ejercicio.",
+      "archivo": "ejercicios/ej_4_4_rag_completo.py",
+      "prueba": "pruebas/test_ej_4_4.py",
+      "solucion": "soluciones/ej_4_4_rag_completo.py",
+      "puntos": 15,
+      "obligatorio": true,
+      "pistas": [
+        "indexar_corpus son tres líneas: docs = cargar_documentos(); trozos = trocear_documentos(docs, tamano=600, solapamiento=100); return indexar(trozos, coleccion=COLECCION, recrear=True). indexar ya devuelve cuántos trozos guardó.",
+        "En rag_completo, lo primero es trozos = buscar(pregunta, k=k, coleccion=COLECCION). Los trozos vienen ordenados de mayor a menor score, así que el mejor es trozos[0][\"score\"].",
+        "if not trozos or trozos[0][\"score\"] < UMBRAL: return {\"respuesta\": NO_LO_ENCUENTRO, \"fuentes\": []}. Si no: respuesta = responder(pregunta, trozos, temperatura=0.1) y return {\"respuesta\": respuesta, \"fuentes\": fuentes_unicas(trozos)}."
+      ]
+    }
+  ],
+  "caso": {
+    "archivo": "caso_practico.md",
+    "referencia": "soluciones/caso_referencia.md",
+    "entregables": [
+      "Diagnóstico por traza",
+      "Causas raíz",
+      "Cambios propuestos",
+      "Cómo verificarías la mejora"
+    ],
+    "rubrica": [
+      {
+        "criterio": "Clasificación de fallos",
+        "descripcion": "Clasifica correctamente cada una de las 5 trazas como fallo de recuperación, de generación o sin fallo, apoyándose en si el dato estaba o no en los trozos recuperados.",
+        "max": 4
+      },
+      {
+        "criterio": "Evidencia y causa raíz",
+        "descripcion": "Cita evidencia concreta de las trazas (qué trozo, qué score, qué frase de la respuesta) y explica la causa de fondo (corte de trozo, falta de encabezado, prompt permisivo, temperatura alta, etc.).",
+        "max": 3
+      },
+      {
+        "criterio": "Propuestas concretas",
+        "descripcion": "Propone cambios específicos y justificados (tamaño y estrategia de chunking, solapamiento, encabezado contextual, prompt, temperatura, k, umbral) conectados con cada fallo, y los prioriza.",
+        "max": 3
+      },
+      {
+        "criterio": "Plan de verificación",
+        "descripcion": "Explica cómo comprobaría que los cambios funcionan: re-ejecutar las trazas, revisar si el dato aparece en los trozos recuperados y si la respuesta contiene el hecho correcto, sin romper la traza que ya funcionaba.",
+        "max": 2
+      }
+    ]
+  },
+  "examen": {
+    "num_preguntas": 12,
+    "minutos": 25,
+    "aprobado": 0.9
+  }
+}

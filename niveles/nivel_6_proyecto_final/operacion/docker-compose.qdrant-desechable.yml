@@ -1,0 +1,18 @@
+# Qdrant DESECHABLE para la lección 12 (🔎 vectores en RAM vs en disco).
+# La lección lo arranca, lo REINICIA para medir la curva de calentamiento y lo borra al final
+# (con su volumen). Así no tocamos el Qdrant del curso.
+#
+#   docker compose -f niveles/nivel_6_proyecto_final/operacion/docker-compose.qdrant-desechable.yml up -d
+#   docker compose -f niveles/nivel_6_proyecto_final/operacion/docker-compose.qdrant-desechable.yml down -v
+
+services:
+  qdrant-desechable:
+    image: qdrant/qdrant:latest
+    container_name: n6-qdrant-desechable
+    ports:
+      - "127.0.0.1:6336:6333"   # solo accesible desde tu PC
+    volumes:
+      - n6_qdrant_desechable:/qdrant/storage   # sobrevive al reinicio, se borra con `down -v`
+
+volumes:
+  n6_qdrant_desechable:

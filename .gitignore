@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.ipynb_checkpoints/
+salidas/
+progreso.json
+niveles/*/respuestas/
+datos/modelos/
+
+# Caché regenerable del laboratorio
+datos/cache_lab/

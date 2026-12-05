@@ -1,0 +1,765 @@
+{
+  "nivel": 3,
+  "preguntas": [
+    {
+      "id": "n3-q01", "tipo": "opcion_multiple", "uso": ["quiz"], "tema": "palabras_vs_semantica", "dificultad": 1,
+      "pregunta": "Un cliente escribe en la app de Nébula Café: **\"¿Puedo llevar a mi perro?\"**. En la FAQ, la respuesta está bajo \"¿Puedo ir con mi mascota?\" y dice *\"Se admiten perros y gatos con correa...\"*. ¿Por qué un buscador **por palabras clave** no la encuentra?",
+      "opciones": [
+        "Porque compara palabras exactas: \"perro\" no es la misma palabra que \"perros\" ni que \"mascota\"",
+        "Porque la FAQ está escrita en Markdown y el buscador no sabe leerlo",
+        "Porque un buscador por palabras necesita un LLM para funcionar",
+        "Porque la ficha de mascotas es demasiado larga para compararla"
+      ],
+      "correcta": 0,
+      "explicacion": "La búsqueda por palabras compara cadenas de letras. \"perro\" ≠ \"perros\" ≠ \"mascota\", así que no hay coincidencia. La búsqueda semántica compara significados (embeddings) y sí encuentra la ficha. El formato Markdown o el largo no son el problema, y la búsqueda por palabras no usa ningún LLM."
+    },
+    {
+      "id": "n3-q02", "tipo": "verdadero_falso", "uso": ["quiz"], "tema": "palabras_vs_semantica", "dificultad": 1,
+      "pregunta": "La búsqueda semántica es **siempre** mejor que la búsqueda por palabras clave, para cualquier consulta.",
+      "correcta": false,
+      "explicacion": "Falso. Para códigos exactos y nombres propios (por ejemplo el error `E-47` de la máquina Vesta 3000 o el código de cliente `NB-2207`) la búsqueda por palabras es más confiable: quieres exactamente ese código, no uno \"parecido\". Por eso en el nivel 5 se combinan ambas (búsqueda híbrida)."
+    },
+    {
+      "id": "n3-q03", "tipo": "opcion_multiple", "uso": ["quiz"], "tema": "top_k_fuerza_bruta", "dificultad": 1,
+      "pregunta": "¿Qué devuelve una búsqueda **top-3**?",
+      "opciones": [
+        "Los 3 textos más parecidos a la consulta, ordenados de mayor a menor similitud",
+        "Los 3 primeros textos que se guardaron en la base",
+        "Todos los textos con similitud mayor que 0,3",
+        "Las 3 palabras más importantes de la consulta"
+      ],
+      "correcta": 0,
+      "explicacion": "Top-k = ordenar todos los textos por similitud con la consulta y quedarse con los k mejores. No depende del orden en que se guardaron, no es un umbral (0,3 sería un umbral de similitud, otra idea) y trabaja con textos completos, no con palabras de la consulta."
+    },
+    {
+      "id": "n3-q04", "tipo": "numerica", "uso": ["quiz"], "tema": "top_k_fuerza_bruta", "dificultad": 2,
+      "pregunta": "Haces una búsqueda exacta por **fuerza bruta** entre **1.000** vectores de **1024** dimensiones. ¿Cuántas multiplicaciones hace una búsqueda (N × d)? Escribe el número sin separadores de miles.",
+      "respuesta": 1024000, "tolerancia": 0.5,
+      "explicacion": "Cada comparación (producto punto) multiplica las 1024 componentes: 1024 multiplicaciones. Con 1.000 vectores: 1.000 × 1024 = 1.024.000 multiplicaciones. Por eso el coste de la fuerza bruta crece en línea recta con N."
+    },
+    {
+      "id": "n3-q05", "tipo": "numerica", "uso": ["quiz"], "tema": "memoria", "dificultad": 2,
+      "pregunta": "La FAQ de Nébula Café tiene **8** preguntas. Si guardas un embedding de `bge-m3` (**1024** dimensiones, `float32` = 4 bytes por número) por cada pregunta, ¿cuántos **bytes** ocupan los vectores? Escribe el número sin separadores.",
+      "respuesta": 32768, "tolerancia": 0.5,
+      "explicacion": "Memoria ≈ N × d × 4 bytes = 8 × 1024 × 4 = 32.768 bytes (unos 32 KB). Nada para un computador. El problema aparece con millones de vectores: 1.000.000 × 1024 × 4 ≈ 4,1 GB."
+    },
+    {
+      "id": "n3-q06", "tipo": "opcion_multiple", "uso": ["quiz"], "tema": "qdrant_basico", "dificultad": 1,
+      "pregunta": "En Qdrant, ¿de qué partes está formado un **punto**?",
+      "opciones": [
+        "id + vector + payload",
+        "colección + métrica + índice",
+        "pregunta + LLM + respuesta",
+        "Solo un vector, sin nada más"
+      ],
+      "correcta": 0,
+      "explicacion": "Un punto tiene un **id** (entero sin signo o UUID), un **vector** (el embedding) y un **payload** (datos extra en JSON: texto, fuente, precio...). La colección y la métrica son de la colección, no de cada punto. Qdrant no usa ningún LLM."
+    },
+    {
+      "id": "n3-q07", "tipo": "completar", "uso": ["quiz"], "tema": "qdrant_basico", "dificultad": 1,
+      "pregunta": "Completa: la operación de Qdrant que **inserta** un punto y, si ya existe un punto con el mismo id, lo **reemplaza**, se llama `____`.",
+      "respuestas_aceptadas": ["upsert", "upsert()", "cliente.upsert"],
+      "explicacion": "`upsert` = *update* + *insert*. Por eso puedes ejecutarlo dos veces con los mismos ids sin duplicar datos: la segunda vez reemplaza lo que había."
+    },
+    {
+      "id": "n3-q08", "tipo": "completar", "uso": ["quiz"], "tema": "filtros_payload", "dificultad": 1,
+      "pregunta": "Completa: en Qdrant, los datos extra en formato JSON que acompañan a cada vector (por ejemplo `{\"fuente\": \"menu.md\", \"precio\": 3900}`) se llaman ____.",
+      "respuestas_aceptadas": ["payload", "el payload", "carga útil", "carga util"],
+      "explicacion": "Es el **payload**. Sirve para dos cosas: mostrar información en los resultados (el texto original, la fuente...) y **filtrar** búsquedas (\"solo menu.md\", \"precio ≤ 3000\")."
+    },
+    {
+      "id": "n3-q09", "tipo": "verdadero_falso", "uso": ["quiz"], "tema": "por_que_bd_vectorial", "dificultad": 1,
+      "pregunta": "Si guardas tus vectores en una matriz de numpy dentro de tu programa (como la MiniBase de la lección 2) y cierras Python sin guardarlos en un archivo, se pierden.",
+      "correcta": true,
+      "explicacion": "Verdadero. La matriz vive en la memoria RAM del proceso. Esa falta de **persistencia** es una de las razones para usar una base de datos vectorial, que guarda los datos en disco automáticamente (Qdrant los conserva aunque reinicies el computador)."
+    },
+    {
+      "id": "n3-q10", "tipo": "multiple_respuesta", "uso": ["quiz"], "tema": "por_que_bd_vectorial", "dificultad": 2,
+      "pregunta": "¿Qué problemas de tu MiniBase con numpy resuelve una base de datos vectorial como Qdrant? (marca **todas** las correctas)",
+      "opciones": [
+        "Persistencia: guarda los datos en disco sin que lo programes tú",
+        "Escala: búsqueda aproximada rápida entre millones de vectores",
+        "Filtros eficientes por datos extra (payload) con índices",
+        "Que los embeddings entiendan mejor el significado de los textos",
+        "Servir a varias personas a la vez a través de una API"
+      ],
+      "correctas": [0, 1, 2, 4],
+      "explicacion": "Persistencia, escala (ANN), filtros indexados y servir por API son justo lo que aporta una base vectorial. Pero la \"inteligencia\" (qué tan bien se captura el significado) depende del **modelo de embeddings**, no de dónde guardes los vectores: con los mismos vectores, Qdrant y numpy encuentran lo mismo."
+    },
+    {
+      "id": "n3-q11", "tipo": "numerica", "uso": ["quiz"], "tema": "ann_hnsw", "dificultad": 1,
+      "pregunta": "La búsqueda exacta dice que los 10 vecinos más cercanos de una consulta son A, B, C, D, E, F, G, H, I y J. Una búsqueda aproximada devuelve 10 resultados, de los cuales **8** están en esa lista. ¿Cuál es su **recall@10**? (número entre 0 y 1)",
+      "respuesta": 0.8, "tolerancia": 0.001,
+      "explicacion": "recall@k = (vecinos verdaderos encontrados) / k = 8 / 10 = 0,8. La búsqueda aproximada cambió un poco de recall por mucha velocidad."
+    },
+    {
+      "id": "n3-q12", "tipo": "opcion_multiple", "uso": ["quiz"], "tema": "ann_hnsw", "dificultad": 2,
+      "pregunta": "¿Qué descripción se parece más a cómo funciona **HNSW**?",
+      "opciones": [
+        "Un grafo en capas: arriba pocos puntos unidos por \"atajos\" largos, abajo todos los puntos; la búsqueda entra por arriba y baja de capa en capa acercándose a la consulta",
+        "Ordena los vectores alfabéticamente según su texto y hace una búsqueda binaria",
+        "Compara la consulta con todos los vectores, pero repartiendo el trabajo en la GPU",
+        "Comprime cada vector a un solo número para que la comparación sea instantánea"
+      ],
+      "correcta": 0,
+      "explicacion": "HNSW (Hierarchical Navigable Small World) es como ir por autopista → avenidas → calles. Visita unos cientos de vectores en vez de millones. Comparar con todos (aunque sea en GPU) sigue siendo fuerza bruta; ordenar por texto no sirve para similitud; y un solo número perdería el significado."
+    },
+    {
+      "id": "n3-q13", "tipo": "verdadero_falso", "uso": ["quiz"], "tema": "ann_hnsw", "dificultad": 2,
+      "pregunta": "En una búsqueda HNSW, revisar **más candidatos** (por ejemplo, subir el parámetro `hnsw_ef` de Qdrant) suele **aumentar el recall**, pero hace la búsqueda **más lenta**.",
+      "correcta": true,
+      "explicacion": "Verdadero. Es el trato recall vs. velocidad: explorar más del grafo hace menos probable que se escape un vecino verdadero, pero cuesta más comparaciones. Lo viste en la lección 3 con los \"cajones\": abrir más cajones subía el recall y el tiempo."
+    },
+    {
+      "id": "n3-q14", "tipo": "opcion_multiple", "uso": ["quiz"], "tema": "qdrant_basico", "dificultad": 2,
+      "pregunta": "¿Qué pasa al ejecutar este código? (`embed` usa `bge-m3`, que produce vectores de 1024 dimensiones)",
+      "codigo": "cliente.create_collection(\n    \"n3_demo\",\n    vectors_config=VectorParams(size=768, distance=Distance.COSINE),\n)\nv = embed(\"¿Hay wifi?\")[0]\ncliente.upsert(\"n3_demo\", points=[PointStruct(id=1, vector=v.tolist(), payload={})])",
+      "opciones": [
+        "Da error: la colección espera vectores de 768 dimensiones y el vector tiene 1024",
+        "Funciona: Qdrant recorta el vector a los primeros 768 números",
+        "Funciona, pero todas las búsquedas devolverán score 0",
+        "Da error porque el payload no puede estar vacío"
+      ],
+      "correcta": 0,
+      "explicacion": "El tamaño del vector es fijo para toda la colección. Si no coincide con el del modelo, el upsert falla. Por eso conviene calcular `size` a partir de un embedding real: `embed(\"hola\").shape[1]`. Un payload vacío (`{}`) es perfectamente válido."
+    },
+    {
+      "id": "n3-q15", "tipo": "ordenar", "uso": ["quiz"], "tema": "qdrant_basico", "dificultad": 2,
+      "pregunta": "Ordena los pasos del buscador semántico de la FAQ de Nébula Café en Qdrant, desde **preparar la base** (una sola vez) hasta **responder a un cliente**:",
+      "elementos": [
+        "Crear la colección (tamaño del vector y métrica)",
+        "Insertar los puntos (id + embedding + payload) con upsert",
+        "Recibir la consulta del cliente",
+        "Calcular el embedding de la consulta",
+        "Buscar con query_points",
+        "Mostrar el payload de los mejores resultados"
+      ],
+      "explicacion": "Primero se prepara la base (colección y luego puntos: no puedes insertar en una colección que no existe). Después, por cada consulta: embedding de la consulta → `query_points` → mostrar el payload (pregunta y respuesta) de los resultados."
+    },
+    {
+      "id": "n3-q16", "tipo": "opcion_multiple", "uso": ["quiz"], "tema": "filtros_payload", "dificultad": 3,
+      "pregunta": "Quieres las 3 bebidas más parecidas a *\"algo dulce\"* que cuesten **$3.000 o menos**. Haces `query_points` con `limit=3` **sin filtro** y, después, en Python, descartas las que cuestan más de $3.000. Te queda 1 resultado o ninguno. ¿Qué pasó?",
+      "opciones": [
+        "Filtraste después del top-3: los 3 más parecidos eran casi todos caros. El filtro debe ir en `query_filter`",
+        "Faltaba crear un índice de payload para `precio`: sin índice, Qdrant devuelve resultados incompletos",
+        "Debiste guardar el precio como texto (\"$3.000\") para poder compararlo",
+        "Con `limit=3` Qdrant solo mira 3 puntos al azar; hay que subir `limit` hasta el total de la colección"
+      ],
+      "correcta": 0,
+      "explicacion": "Filtrar **después** del top-k es un error clásico: el top-3 sin filtro ya venía con bebidas caras (en la lección 5 salieron Polvo de Estrellas $3.700, Alfajor Lunar $1.900 y Café Aurora $3.900) y al descartarlas queda 1. Con `query_filter=Filter(must=[FieldCondition(key=\"precio\", range=Range(lte=3000))])` Qdrant filtra mientras busca y devuelve 3 que cumplen (Alfajor Lunar, Espresso y Chocolate caliente). El índice de payload hace el filtro más **rápido**, pero no cambia qué resultados salen; el precio debe ser un **número** para usar `Range`; y `limit` no elige puntos al azar: es el k del top-k, y subirlo hasta el total sería volver a la fuerza bruta."
+    },
+    {
+      "id": "n3-q17", "tipo": "multiple_respuesta", "uso": ["quiz"], "tema": "alternativas", "dificultad": 3,
+      "pregunta": "Sobre el panorama de herramientas para vectores, ¿qué afirmaciones son **correctas**? (marca todas)",
+      "opciones": [
+        "FAISS es una librería de búsqueda de vectores, no una base de datos con servidor",
+        "pgvector es una extensión que agrega columnas de vectores y búsqueda por similitud a PostgreSQL",
+        "Chroma solo funciona en clústeres de Kubernetes",
+        "Milvus está pensado para escalar a miles de millones de vectores en clústeres",
+        "Qdrant no permite filtrar por payload durante la búsqueda"
+      ],
+      "correctas": [0, 1, 3],
+      "explicacion": "FAISS (de Meta) es una librería en memoria: sin servidor ni payload \"de serie\". pgvector extiende PostgreSQL. Milvus apunta a escala masiva distribuida. Chroma es justamente de las más simples (se puede usar embebida desde Python, sin servidor), y Qdrant destaca precisamente por sus filtros por payload integrados en la búsqueda."
+    },
+    {
+      "id": "n3-q18", "tipo": "numerica", "uso": ["quiz"], "tema": "top_k_fuerza_bruta", "dificultad": 3,
+      "pregunta": "Mides que una búsqueda por fuerza bruta entre **100.000** vectores tarda **8 ms**. Si el coste crece en línea recta con N, ¿cuántos **milisegundos** esperas que tarde con **2.000.000** de vectores (misma dimensión)?",
+      "respuesta": 160, "tolerancia": 0.5,
+      "explicacion": "2.000.000 / 100.000 = 20 veces más vectores → 20 × 8 ms = 160 ms por búsqueda. Con solo 6 búsquedas por segundo, una app con muchos usuarios se atasca: por eso se usa búsqueda aproximada."
+    },
+    {
+      "id": "n3-q19", "tipo": "opcion_multiple", "uso": ["quiz"], "tema": "alternativas", "dificultad": 2,
+      "pregunta": "Tu empresa guarda todo en **PostgreSQL**, tiene unos **200.000 documentos** y quiere agregar búsqueda semántica **sin sumar otro servicio** que mantener. ¿Qué opción encaja mejor?",
+      "opciones": [
+        "pgvector",
+        "Milvus en un clúster de Kubernetes",
+        "FAISS dentro de un notebook",
+        "Guardar los vectores en un archivo CSV y leerlo en cada búsqueda"
+      ],
+      "correcta": 0,
+      "explicacion": "pgvector agrega vectores a la base PostgreSQL que ya tienen: mismos respaldos, SQL, transacciones y uniones con los datos de negocio. Milvus es excesivo para 200.000 documentos; FAISS no es una base de datos; un CSV no tiene persistencia eficiente ni búsqueda rápida."
+    },
+    {
+      "id": "n3-q20", "tipo": "numerica", "uso": ["quiz"], "tema": "filtros_payload", "dificultad": 3,
+      "pregunta": "Una colección `n3_carta` tiene solo estas 7 fichas, todas con `categoria = \"carta\"`: Espresso $1.800 · Café Aurora $3.900 · Eclipse $3.600 · Polvo de Estrellas $3.700 · Chocolate caliente $2.800 · Alfajor Lunar $1.900 · Kuchen de murta $3.300 (el campo `precio` guarda el número, por ejemplo 1800). ¿Qué número imprime este código?",
+      "codigo": "filtro = Filter(must=[\n    FieldCondition(key=\"categoria\", match=MatchValue(value=\"carta\")),\n    FieldCondition(key=\"precio\", range=Range(gt=1900, lte=3600)),\n])\nprint(cliente.count(\"n3_carta\", count_filter=filtro).count)",
+      "respuesta": 3, "tolerancia": 0.01,
+      "explicacion": "`gt=1900` es \"mayor que 1900\" (deja fuera al Alfajor Lunar, que cuesta exactamente 1.900, y al Espresso) y `lte=3600` es \"menor o igual que 3600\" (incluye al Eclipse, que cuesta exactamente 3.600). Quedan Chocolate caliente (2.800), Kuchen de murta (3.300) y Eclipse (3.600): 3 fichas."
+    },
+
+    {
+      "id": "n3-q21", "tipo": "numerica", "uso": ["quiz"], "tema": "top_k_fuerza_bruta", "dificultad": 1,
+      "pregunta": "La búsqueda por fuerza bruta cuesta **O(N·d)**. Si cambias un modelo de **1024** dimensiones por uno de **768**, manteniendo N, ¿qué **porcentaje** de multiplicaciones por búsqueda te ahorras? (escribe solo el número)",
+      "respuesta": 25,
+      "tolerancia": 0.5,
+      "explicacion": "El trabajo es proporcional a d: 768 / 1024 = 0,75, o sea un 75 % del trabajo original y un **25 % de ahorro**. En la lección 3 lo mediste: tiempo(1024) / tiempo(768) ≈ 1,33. Ojo: eso ahorra en **buscar**, no en embeber (eso depende del tamaño del modelo)."
+    },
+    {
+      "id": "n3-q22", "tipo": "numerica", "uso": ["quiz"], "tema": "memoria", "dificultad": 1,
+      "pregunta": "¿Cuántos **bytes** ocupa **un** vector de `bge-m3` (1024 dimensiones) guardado en **float16**?",
+      "respuesta": 2048,
+      "tolerancia": 0.5,
+      "explicacion": "float16 usa 2 bytes por número: 1024 × 2 = 2.048 bytes. En float32 serían 4.096, en int8 1.024 y en binario (1 bit por número) 128."
+    },
+    {
+      "id": "n3-q23", "tipo": "verdadero_falso", "uso": ["quiz"], "tema": "ann_hnsw", "dificultad": 2,
+      "pregunta": "Si el índice de tu base vectorial tiene **recall@10 = 1,00** (porque usas búsqueda exacta), entonces tu RAG siempre recuperará el trozo que responde la pregunta.",
+      "correcta": false,
+      "explicacion": "Falso. El **recall del índice** compara la búsqueda aproximada con la exacta: con búsqueda exacta vale 1,00 por definición. El **recall del RAG** (nivel 5) pregunta si el trozo **correcto para la pregunta** salió entre los k primeros, y eso depende del modelo de embeddings, del troceado y de la pregunta. Se llaman igual, pero miden cosas distintas."
+    },
+    {
+      "id": "n3-q24", "tipo": "opcion_multiple", "uso": ["quiz"], "tema": "qdrant_basico", "dificultad": 2,
+      "pregunta": "¿Qué imprime este código?",
+      "codigo": "cliente.create_collection(\"n3_cos\", vectors_config=VectorParams(size=2, distance=Distance.COSINE))\ncliente.upsert(\"n3_cos\", points=[PointStruct(id=1, vector=[3.0, 4.0])])\nprint(cliente.retrieve(\"n3_cos\", ids=[1], with_vectors=True)[0].vector)",
+      "opciones": [
+        "Un error: los vectores deben estar normalizados antes de insertarlos",
+        "[0.6, 0.8]",
+        "[3.0, 4.0]",
+        "[5.0]"
+      ],
+      "correcta": 1,
+      "explicacion": "Con `Distance.COSINE`, Qdrant **normaliza** el vector al guardarlo: [3, 4] tiene largo 5, así que guarda [3/5, 4/5] = [0,6, 0,8]. Con `Distance.DOT` lo habría guardado tal cual ([3, 4]). No da error: Qdrant normaliza por ti."
+    },
+    {
+      "id": "n3-q25", "tipo": "verdadero_falso", "uso": ["quiz"], "tema": "ann_hnsw", "dificultad": 1,
+      "pregunta": "En la colección `n3_faq` (8 puntos), `get_collection` muestra `points_count = 8` e `indexed_vectors_count = 0`. Eso significa que algo salió mal y la colección no se puede buscar.",
+      "correcta": false,
+      "explicacion": "Falso. Qdrant solo construye el grafo HNSW de un segmento cuando sus vectores superan `indexing_threshold` (10.000 KB por defecto, unos 2.500 vectores de 1024 dims). Con 8 puntos busca por fuerza bruta, que es exacta y rapidísima. indexed = 0 está bien."
+    },
+    {
+      "id": "n3-q26", "tipo": "numerica", "uso": ["quiz"], "tema": "filtros_payload", "dificultad": 2,
+      "pregunta": "Paginas una búsqueda con `query_points(..., limit=10, offset=1000)`. ¿Cuántos resultados \"mejores\" tiene que encontrar Qdrant internamente para devolverte esos 10?",
+      "respuesta": 1010,
+      "tolerancia": 0.5,
+      "explicacion": "Para devolver los puestos 1.001 a 1.010 necesita encontrar los **offset + limit = 1.010** mejores y descartar los primeros 1.000. Por eso paginar búsquedas muy profundas es caro; para recorrer todos los puntos se usa `scroll`."
+    },
+    {
+      "id": "n3-q27", "tipo": "numerica", "uso": ["quiz"], "tema": "ann_hnsw", "dificultad": 2,
+      "pregunta": "Maldición de la dimensionalidad: el coseno entre dos vectores **al azar** de d dimensiones se concentra cerca de 0 con una desviación de aproximadamente **1/√d**. ¿Cuánto vale esa desviación con **d = 100**?",
+      "respuesta": 0.1,
+      "tolerancia": 0.005,
+      "explicacion": "1/√100 = 1/10 = 0,1. Con d = 1024 sería ≈ 0,031: en muchas dimensiones, los vectores al azar quedan casi perpendiculares. Los embeddings reales no son azar (las frases de Nébula con bge-m3 tienen coseno medio ~0,42), por eso la búsqueda funciona."
+    },
+    {
+      "id": "n3-q28", "tipo": "opcion_multiple", "uso": ["quiz"], "tema": "ann_hnsw", "dificultad": 2,
+      "pregunta": "Promedias el vector de *\"Se admiten perros y gatos con correa...\"* con el de *\"Café Aurora... Precio: $3.900\"* y normalizas el resultado (un **centroide**). Para la consulta *\"¿Puedo llevar a mi perro?\"*, ¿qué esperas?",
+      "opciones": [
+        "El centroide da similitud 0, porque mezclar temas cancela el vector",
+        "La frase de mascotas se parece más a la consulta que el centroide: el promedio de dos cosas distintas queda \"entre medio\"",
+        "El centroide se parece más que cualquiera de las dos frases, porque resume ambas",
+        "El centroide y la frase de mascotas dan exactamente la misma similitud"
+      ],
+      "correcta": 1,
+      "explicacion": "En la lección 3 (🔎) se midió: mascotas 0,63 vs. centroide 0,58. Un centroide sirve para resumir grupos parecidos, pero el promedio de cosas muy distintas no representa bien a ninguna. Tampoco se cancela: queda a medio camino."
+    },
+    {
+      "id": "n3-q29", "tipo": "completar", "uso": ["quiz"], "tema": "ann_hnsw", "dificultad": 1,
+      "pregunta": "Completa: en un índice **IVF**, los vectores se reparten en `nlist` celdas (entrenadas con k-means) y, al buscar, se abren solo las `______` celdas cuyo centroide se parece más a la consulta.",
+      "respuestas_aceptadas": ["nprobe", "n_probe", "probes"],
+      "explicacion": "`nprobe` (en pgvector se llama `probes`). Más `nprobe` = más celdas revisadas = más recall y más lento. Es el mismo trato que `hnsw_ef` en HNSW."
+    },
+    {
+      "id": "n3-q30", "tipo": "opcion_multiple", "uso": ["quiz"], "tema": "ann_hnsw", "dificultad": 2,
+      "pregunta": "¿Cuál es la idea de **LSH** con proyecciones aleatorias?",
+      "opciones": [
+        "Ordenar los vectores alfabéticamente por el texto original para buscar más rápido",
+        "Entrenar un grafo por capas donde cada nodo se une a sus m vecinos",
+        "Cifrar los vectores para que nadie pueda leerlos",
+        "Resumir cada vector en bits (de qué lado queda de varias direcciones al azar): vectores parecidos tienen códigos parecidos, y solo se comparan de verdad los de código cercano"
+      ],
+      "correcta": 3,
+      "explicacion": "LSH (Indyk y Motwani, 1998) da el mismo código (o uno parecido, medido con distancia de Hamming) a vectores parecidos. En la lección 3, con 256 bits y revisando el 2 % de los vectores, el recall@10 llegó a 1,00. El grafo por capas es HNSW; LSH no cifra nada."
+    },
+    {
+      "id": "n3-q31", "tipo": "opcion_multiple", "uso": ["quiz"], "tema": "ann_hnsw", "dificultad": 2,
+      "pregunta": "En un grafo navegable, la búsqueda **voraz** salta siempre al vecino más cercano a la consulta y se detiene cuando ninguno mejora. ¿Qué problema tiene y cómo lo evita HNSW en la capa 0?",
+      "opciones": [
+        "Puede quedarse atascada en un \"falso mínimo\"; HNSW mantiene una lista de candidatos de tamaño ef y sigue explorando desde ellos",
+        "Siempre recorre todos los nodos; HNSW lo evita guardando los vectores en float16",
+        "No puede empezar sin un filtro; HNSW crea un índice de payload automático",
+        "Solo funciona en 2 dimensiones; HNSW proyecta los vectores con PCA"
+      ],
+      "correcta": 0,
+      "explicacion": "En la lección 3 (🔎), con 2 vecinos por nodo la búsqueda voraz casi nunca llegaba al más cercano: se atascaba en nodos cuyos vecinos estaban todos más lejos. HNSW mantiene una lista de candidatos (`ef`) en la capa 0 y usa capas de arriba (como las skip lists de Pugh, 1990) para empezar cerca."
+    },
+    {
+      "id": "n3-q32", "tipo": "numerica", "uso": ["quiz"], "tema": "ann_hnsw", "dificultad": 1,
+      "pregunta": "En Qdrant, HNSW usa `m = 16` por defecto, y en la **capa 0** cada nodo guarda **2·m** enlaces. ¿Cuántos enlaces guarda cada nodo en la capa 0?",
+      "respuesta": 32,
+      "tolerancia": 0.5,
+      "explicacion": "2 × 16 = 32 enlaces. A 4 bytes por enlace, son 128 bytes por punto: con 1.000.000 de puntos, ≈ 128 MB de grafo (N × m × 2 × 4). Más `m` = más recall y grafo más grande; cambiarlo obliga a reconstruir."
+    },
+    {
+      "id": "n3-q33", "tipo": "opcion_multiple", "uso": ["quiz"], "tema": "ann_hnsw", "dificultad": 3,
+      "pregunta": "Tu colección ya tiene el grafo HNSW construido. Quieres **más recall** en las búsquedas de hoy, **sin reconstruir nada**. ¿Qué parámetro cambias?",
+      "opciones": [
+        "`m` en `hnsw_config`",
+        "`size` en `VectorParams`",
+        "`hnsw_ef` en `search_params` de cada consulta",
+        "`ef_construct` en `hnsw_config`"
+      ],
+      "correcta": 2,
+      "explicacion": "`hnsw_ef` se pasa en cada búsqueda y no obliga a reconstruir: es el mando de producción. `ef_construct` y `m` definen cómo se **construye** el grafo (cambiarlos obliga a rehacerlo); `ef_construct` además no cambia la memoria final ni el costo de buscar. `size` no se puede cambiar en una colección existente."
+    },
+    {
+      "id": "n3-q34", "tipo": "opcion_multiple", "uso": ["quiz"], "tema": "qdrant_basico", "dificultad": 2,
+      "pregunta": "La colección `n3_duelo` tiene dos vectores con nombre por punto: `\"bge\"` (1024) y `\"nomic\"` (768). ¿Cómo buscas con el de nomic?",
+      "opciones": [
+        "`query_points(\"n3_duelo\", query=vector_de_768, limit=3)`: Qdrant adivina por el tamaño",
+        "Hay que crear otra colección: un punto solo puede tener un vector",
+        "`query_points(\"n3_duelo\", query=vector_de_768[:1024], limit=3)`",
+        "`query_points(\"n3_duelo\", query=vector_de_768, using=\"nomic\", limit=3)`"
+      ],
+      "correcta": 3,
+      "explicacion": "Con *named vectors* cada punto guarda varios vectores, cada uno con su tamaño y métrica, y eliges cuál usar con `using=`. Sirve para comparar modelos sobre los mismos ids y payload, y para migrar de un modelo a otro poco a poco."
+    },
+    {
+      "id": "n3-q35", "tipo": "completar", "uso": ["quiz"], "tema": "qdrant_basico", "dificultad": 2,
+      "pregunta": "Completa: Qdrant atiende REST/JSON en el puerto 6333 y **gRPC** (mensajes binarios Protobuf, más eficientes para mover muchos vectores) en el puerto `______`.",
+      "respuestas_aceptadas": ["6334"],
+      "explicacion": "6334 (mira `docker-compose.yml`). Un vector de 1024 números ocupa ~22.700 bytes en JSON y 4.096 en binario; por eso `QdrantClient(url=..., prefer_grpc=True)` suele cargar datos más rápido."
+    },
+    {
+      "id": "n3-q36", "tipo": "opcion_multiple", "uso": ["quiz"], "tema": "qdrant_basico", "dificultad": 1,
+      "pregunta": "¿Cuál de estos comandos **borra** tus colecciones de Qdrant en el laboratorio del curso?",
+      "opciones": [
+        "Apagar el computador",
+        "`docker compose down -v`",
+        "`docker compose restart`",
+        "`docker compose down` y luego `docker compose up -d`"
+      ],
+      "correcta": 1,
+      "explicacion": "Los datos viven en el volumen `qdrant_data` (montado en `/qdrant/storage`). `restart`, `down` + `up` y apagar el PC lo conservan; `down -v` **borra los volúmenes**. Además Qdrant escribe cada cambio primero en el WAL, para recuperarse si se apaga de golpe."
+    },
+    {
+      "id": "n3-q37", "tipo": "opcion_multiple", "uso": ["quiz"], "tema": "memoria", "dificultad": 3,
+      "pregunta": "Activas cuantización int8 en una colección. Buscando con `rescore=False` mides recall@10 = 0,97. Pruebas `rescore=True` (sin oversampling) y el recall sigue en 0,97. ¿Por qué?",
+      "opciones": [
+        "Porque `rescore` solo funciona con la métrica EUCLID",
+        "Porque la cuantización int8 no pierde ninguna precisión",
+        "Porque el rescore solo reordena los mismos 10 candidatos que encontró la versión comprimida; para recuperar vecinos perdidos hay que pedir más candidatos (oversampling)",
+        "Porque Qdrant borró los vectores originales al cuantizar y no puede reordenar"
+      ],
+      "correcta": 2,
+      "explicacion": "Medido en la lección 4: int8 solo = 0,97, con rescore = 0,97, con rescore + oversampling 2 = 1,00. El rescore reordena con los originales (que Qdrant **conserva**), pero si un vecino verdadero no estaba entre los candidatos, reordenar no lo trae: hay que pedir k × oversampling candidatos."
+    },
+    {
+      "id": "n3-q38", "tipo": "verdadero_falso", "uso": ["quiz"], "tema": "memoria", "dificultad": 2,
+      "pregunta": "`ollama show qwen3-embedding:4b` dice que sus pesos están cuantizados en **Q4_K_M**. Por eso los vectores que entrega ocupan medio byte por número en tu colección.",
+      "correcta": false,
+      "explicacion": "Falso. Cuantizar los **pesos del modelo** achica el modelo para que quepa en la VRAM, pero sus vectores siguen saliendo en float32 (4 bytes por número). La cuantización de los **vectores** es otra cosa, y se configura en tu colección (por ejemplo int8 en Qdrant)."
+    },
+    {
+      "id": "n3-q39", "tipo": "multiple_respuesta", "uso": ["quiz"], "tema": "memoria", "dificultad": 2,
+      "pregunta": "Quieres bajar los vectores de `bge-m3` de 1024 a 128 dimensiones. ¿Qué afirmaciones son correctas? (marca todas)",
+      "opciones": [
+        "Si truncas (`v[:128]`), debes renormalizar: si no, el largo queda < 1 y el producto punto deja de ser el coseno",
+        "Si usas PCA ajustada, tienes que guardar la matriz de proyección y aplicarla también a cada consulta",
+        "Una proyección aleatoria (Johnson-Lindenstrauss) no necesita entrenamiento",
+        "Truncar no cambia la memoria, porque Qdrant guarda siempre 1024 números"
+      ],
+      "correctas": [0, 1, 2],
+      "explicacion": "Las tres primeras son correctas. La última es falsa: con 128 dimensiones creas una colección de `size=128` y la memoria baja 8 veces. Truncar funciona mejor en modelos entrenados con Matryoshka (MRL), como nomic v1.5; en la prueba con las frases de Nébula la diferencia no se vio clara, por eso hay que medir."
+    },
+    {
+      "id": "n3-q40", "tipo": "verdadero_falso", "uso": ["quiz"], "tema": "privacidad", "dificultad": 1,
+      "pregunta": "Si en tu base vectorial guardas **solo los vectores** (sin el texto), los datos personales de los textos quedan anonimizados.",
+      "correcta": false,
+      "explicacion": "Falso. Quien tenga el vector y el mismo modelo puede compararlo con frases candidatas (en la lección 2, el top-3 reveló el nombre y el motivo de \"Juan Pérez pidió un reembolso\"), y métodos como vec2text (Morris y otros, 2023) reconstruyen buena parte del texto. Los embeddings no anonimizan."
+    },
+    {
+      "id": "n3-q41", "tipo": "multiple_respuesta", "uso": ["quiz"], "tema": "alternativas", "dificultad": 2,
+      "pregunta": "Duelo de costos entre modelos de embeddings. ¿Qué afirmaciones son correctas? (marca todas)",
+      "opciones": [
+        "Puedes mezclar en la misma colección vectores de bge-m3 y de nomic si les quitas dimensiones hasta igualarlas",
+        "Cambiar de modelo obliga a recalcular todos los embeddings y crear otra colección (o otro vector con nombre)",
+        "La velocidad de **indexar** (embeber textos) depende sobre todo del tamaño del modelo",
+        "La velocidad de **buscar** y la **memoria** de la colección dependen de la dimensión d"
+      ],
+      "correctas": [1, 2, 3],
+      "explicacion": "Indexar depende del modelo (all-minilm, de 23 M de parámetros, embebe mucho más rápido que qwen3-embedding:4b); buscar y memoria dependen de d. Los vectores de modelos distintos viven en \"mapas\" distintos: aunque igualaras el tamaño, no son comparables."
+    },
+    {
+      "id": "n3-q42", "tipo": "opcion_multiple", "uso": ["quiz"], "tema": "alternativas", "dificultad": 2,
+      "pregunta": "En `extras/medir_antes_de_elegir.py`, con 20.000 vectores numpy tiene p95 ≈ 2 ms y Qdrant ≈ 3 ms, ambos con recall@10 = 1,00. ¿Qué conclusión es la correcta?",
+      "opciones": [
+        "Qdrant es peor que numpy y nunca conviene usarlo",
+        "numpy es una base de datos vectorial más rápida que Qdrant",
+        "El recall de Qdrant es menor porque usa HNSW",
+        "Con este tamaño la velocidad empata; la decisión depende de lo demás: filtrar durante la búsqueda, persistir y servir a varios programas"
+      ],
+      "correcta": 3,
+      "explicacion": "Qdrant paga un viaje por red en cada consulta, así que con pocos datos no gana en velocidad. Lo que aporta es otra cosa (filtros, persistencia, concurrencia, escala). Medir con tus datos evita decisiones basadas en tablas de internet."
+    },
+    {
+      "id": "n3-q43", "tipo": "opcion_multiple", "uso": ["quiz"], "tema": "memoria", "dificultad": 2,
+      "pregunta": "¿Cuál de estas opciones de Qdrant reduce la memoria de los vectores **y conserva** los originales en float32 para poder reordenar (rescore)?",
+      "opciones": [
+        "La cuantización escalar (`quantization_config=ScalarQuantization(...)`)",
+        "Guardar en float16 con `VectorParams(datatype=Datatype.FLOAT16)`",
+        "Guardar en uint8 con `VectorParams(datatype=Datatype.UINT8)`",
+        "Truncar los vectores a la mitad antes de insertarlos"
+      ],
+      "correcta": 0,
+      "explicacion": "La cuantización guarda una copia comprimida y conserva los originales (pueden ir a disco). Con `datatype` float16/uint8 los vectores se guardan directamente con menos precisión y el original se pierde; truncar también descarta información."
+    },
+    {
+      "id": "n3-e01", "tipo": "opcion_multiple", "uso": ["examen"], "tema": "palabras_vs_semantica", "dificultad": 2,
+      "pregunta": "Tu buscador **por palabras** (que ignora palabras vacías como \"puedo\" o \"mi\") recibe *\"¿Puedo llevar a mi perro?\"* y pone en primer lugar la ficha **\"¿Los locales son accesibles?\"**, que termina con *\"...el equipo puede llevar el pedido a la terraza del primer piso\"*. ¿Qué explica este error?",
+      "opciones": [
+        "Comparten la palabra \"llevar\", y la ficha de mascotas suma 0 porque dice \"perros\" y \"mascota\", no \"perro\"",
+        "El buscador por palabras usa embeddings, y \"perro\" quedó cerca de \"accesible\" en el espacio de significados",
+        "El buscador por palabras siempre pone primero la ficha que tiene más palabras en total",
+        "Faltaba un umbral: con un umbral mínimo, el buscador por palabras habría elegido la ficha de mascotas"
+      ],
+      "correcta": 0,
+      "explicacion": "La consulta queda como {llevar, perro}. La ficha de accesibilidad contiene \"llevar\" (1 coincidencia) y la de mascotas ninguna, así que gana la equivocada: **coincidir en una palabra no significa hablar de lo mismo**. El buscador por palabras no usa embeddings ni mira el largo del texto, y un umbral solo descarta resultados con puntaje bajo: no puede hacer subir a la ficha de mascotas, que tiene 0. La búsqueda semántica, en cambio, pone la ficha de mascotas primera (0,67 en la lección 1)."
+    },
+    {
+      "id": "n3-e02", "tipo": "opcion_multiple", "uso": ["examen"], "tema": "palabras_vs_semantica", "dificultad": 3,
+      "pregunta": "¿Qué imprime este código?",
+      "codigo": "def palabras(t):\n    return set(t.lower().replace(\"¿\", \"\").replace(\"?\", \"\").split())\n\nconsulta = \"¿hay wifi gratis?\"\nfichas = [\n    \"el wifi es gratuito\",\n    \"con 50 órbitas se canjea una bebida clásica gratis\",\n    \"hay enchufes en la barra\",\n]\nprint([len(palabras(consulta) & palabras(f)) for f in fichas])",
+      "opciones": ["[1, 1, 1]", "[2, 1, 0]", "[1, 1, 0]", "[2, 1, 1]"],
+      "correcta": 0,
+      "explicacion": "La consulta tiene {hay, wifi, gratis}. Ficha 0: comparte solo \"wifi\" (\"gratuito\" ≠ \"gratis\"). Ficha 1: comparte \"gratis\". Ficha 2: comparte \"hay\", que no aporta nada. Resultado [1, 1, 1]: ¡empate total! Las palabras clave no distinguen la ficha correcta (la del wifi) de las otras."
+    },
+    {
+      "id": "n3-e03", "tipo": "verdadero_falso", "uso": ["examen"], "tema": "top_k_fuerza_bruta", "dificultad": 2,
+      "pregunta": "Si buscas **\"¿Cuál es la capital de Francia?\"** con `limit=3` en la colección de la FAQ de Nébula Café, Qdrant devuelve 0 resultados porque no hay nada relacionado.",
+      "correcta": false,
+      "explicacion": "Falso. El top-k **siempre** devuelve k resultados (si la colección tiene al menos k puntos), aunque sean irrelevantes; lo que cambia es el score, que sale bajo (en la lección 1 el mejor fue cerca de 0,28 frente a 0,67 de una pregunta real). Por eso conviene mirar el score o usar un umbral."
+    },
+    {
+      "id": "n3-e04", "tipo": "numerica", "uso": ["examen"], "tema": "memoria", "dificultad": 2,
+      "pregunta": "¿Cuántos **GB** ocupan **3.000.000** de vectores de **384** dimensiones en `float32`? (1 GB = 1.000.000.000 bytes; responde con decimales, por ejemplo 2,5)",
+      "respuesta": 4.608, "tolerancia": 0.01,
+      "explicacion": "3.000.000 × 384 × 4 = 4.608.000.000 bytes = 4,608 GB (≈ 4,6 GB). Y eso es solo los vectores: el índice y el payload ocupan algo más (la regla práctica es × 1,5)."
+    },
+    {
+      "id": "n3-e05", "tipo": "numerica", "uso": ["examen"], "tema": "memoria", "dificultad": 3,
+      "pregunta": "Nébula Café quiere indexar **1.200.000** reseñas de clientes con `bge-m3` (1024 dimensiones, float32). Usando la regla práctica de **memoria de los vectores × 1,5**, ¿cuántos **GB** necesitarías aproximadamente? (1 GB = 10⁹ bytes; responde con dos decimales)",
+      "respuesta": 7.37, "tolerancia": 0.02,
+      "explicacion": "Vectores: 1.200.000 × 1024 × 4 = 4.915.200.000 bytes ≈ 4,92 GB. Con el factor 1,5 (índice, payload, extras): 4,9152 × 1,5 ≈ 7,37 GB."
+    },
+    {
+      "id": "n3-e06", "tipo": "opcion_multiple", "uso": ["examen"], "tema": "por_que_bd_vectorial", "dificultad": 2,
+      "pregunta": "Tienes un script personal que, una vez al día, busca entre **50** fichas con una MiniBase de numpy (como la de la lección 2) y guarda la matriz en un archivo `.npy`. Nadie más lo usa y las fichas casi no cambian. Un compañero te dice que \"tienes que\" pasarte a una base de datos vectorial. ¿Qué le respondes?",
+      "opciones": [
+        "No hace falta por ahora: con 50 vectores la fuerza bruta es exacta e instantánea; una base vectorial compensa con muchos vectores, filtros, varios usuarios o datos que cambian a menudo",
+        "Tiene razón: sin HNSW, los resultados de numpy son aproximados y pueden fallar",
+        "Tiene razón: numpy no puede calcular la similitud coseno con más de unos pocos vectores",
+        "Tiene razón: los embeddings solo conservan su significado si se guardan dentro de una base vectorial"
+      ],
+      "correcta": 0,
+      "explicacion": "La fuerza bruta es **exacta** (la aproximada es HNSW, no numpy) y con 50 vectores son 50 × 1024 multiplicaciones: nada. Ya resolviste la persistencia con el archivo `.npy`. Una base vectorial empieza a valer la pena cuando aparecen sus razones: escala (muchos vectores y consultas), filtros eficientes, varias personas o apps usándola a la vez, y datos que se actualizan y borran seguido. Un embedding es solo una lista de números: significa lo mismo esté donde esté guardado."
+    },
+    {
+      "id": "n3-e07", "tipo": "opcion_multiple", "uso": ["examen"], "tema": "ann_hnsw", "dificultad": 3,
+      "pregunta": "Mides tu búsqueda aproximada: **recall@10 = 0,72** y **2 ms** por consulta. Tu objetivo es recall@10 **≥ 0,95** con menos de **20 ms**. ¿Qué haces primero?",
+      "opciones": [
+        "Aumentar la exploración de la búsqueda (por ejemplo `hnsw_ef` en Qdrant, o abrir más \"cajones\"), aceptando algo más de latencia",
+        "Reducir la exploración para que la búsqueda sea todavía más rápida",
+        "Cambiar la métrica de COSINE a EUCLID para subir el recall",
+        "Pedir menos resultados (k=3) y seguir midiendo recall@10"
+      ],
+      "correcta": 0,
+      "explicacion": "Te sobra margen de tiempo (2 ms de 20) y te falta recall: hay que explorar más candidatos. Reducir la exploración baja aún más el recall. Cambiar la métrica no arregla una exploración insuficiente (y debe ser la del modelo). Pedir menos resultados no cambia cuántos de los 10 vecinos verdaderos encuentra el índice."
+    },
+    {
+      "id": "n3-e08", "tipo": "ordenar", "uso": ["examen"], "tema": "ann_hnsw", "dificultad": 2,
+      "pregunta": "Ordena los pasos de una búsqueda en un índice **HNSW**:",
+      "elementos": [
+        "Entrar al grafo por la capa superior, que tiene pocos puntos",
+        "Saltar por los \"atajos\" largos hacia la zona más cercana a la consulta",
+        "Bajar a la capa siguiente y seguir acercándose con saltos más cortos",
+        "Refinar en la capa 0, donde están todos los vectores",
+        "Devolver los k vecinos más cercanos encontrados"
+      ],
+      "explicacion": "Como ir de autopista a avenidas y de avenidas a calles: arriba hay pocos puntos y saltos largos; abajo, todos los puntos y pasos cortos. Al final se devuelven los k mejores encontrados."
+    },
+    {
+      "id": "n3-e09", "tipo": "multiple_respuesta", "uso": ["examen"], "tema": "qdrant_basico", "dificultad": 2,
+      "pregunta": "Al crear una colección en Qdrant con `create_collection`, ¿qué debes definir para los vectores? (marca todas)",
+      "opciones": [
+        "El tamaño (dimensiones) de los vectores",
+        "La métrica de distancia",
+        "El texto de cada punto",
+        "El número máximo de puntos que tendrá",
+        "El LLM que generará las respuestas"
+      ],
+      "correctas": [0, 1],
+      "explicacion": "`VectorParams(size=..., distance=...)`: tamaño y métrica son fijos para toda la colección. Los textos van en el payload de cada punto (al insertar), no hay un máximo de puntos que declarar, y Qdrant no usa LLMs."
+    },
+    {
+      "id": "n3-e10", "tipo": "opcion_multiple", "uso": ["examen"], "tema": "qdrant_basico", "dificultad": 1,
+      "pregunta": "Tu colección usa `Distance.COSINE`. Para una consulta, tres puntos obtienen score **0,82**, **0,45** y **-0,10**. ¿Cuál es el más parecido a la consulta?",
+      "opciones": [
+        "El de 0,82",
+        "El de -0,10",
+        "El de 0,45",
+        "No se puede saber sin calcular también la distancia euclídea"
+      ],
+      "correcta": 0,
+      "explicacion": "Con coseno (y con producto punto) el score es una similitud: **más alto = más parecido**. Un valor negativo indica direcciones casi opuestas. Solo con `EUCLID` (una distancia) sería al revés."
+    },
+    {
+      "id": "n3-e11", "tipo": "completar", "uso": ["examen"], "tema": "filtros_payload", "dificultad": 2,
+      "pregunta": "Completa: para **listar** todas las fichas con `categoria = \"equipo\"`, por páginas y **sin ordenar por parecido** con ninguna consulta, en Qdrant usas el método `cliente.____`.",
+      "respuestas_aceptadas": ["scroll", "scroll()", "cliente.scroll"],
+      "explicacion": "`scroll(coleccion, scroll_filter=..., limit=..., offset=...)` recorre los puntos por páginas y devuelve también el offset de la siguiente página (o `None` cuando no hay más). `query_points` en cambio ordena por similitud con un vector."
+    },
+    {
+      "id": "n3-e12", "tipo": "opcion_multiple", "uso": ["examen"], "tema": "filtros_payload", "dificultad": 3,
+      "pregunta": "Cambias el texto de la ficha del wifi en el payload con `set_payload` (agregaste que cada conexión dura un máximo de 2 horas). Pero la consulta *\"¿cuánto tiempo puedo estar conectado?\"* sigue sin encontrar esa ficha. ¿Por qué?",
+      "opciones": [
+        "set_payload solo cambió el payload: el vector sigue siendo el embedding del texto viejo. Hay que recalcular el embedding y hacer upsert con el mismo id",
+        "Qdrant tarda 24 horas en aplicar los cambios de payload",
+        "set_payload borra el punto, por eso ya no aparece",
+        "La métrica coseno ignora el payload nuevo hasta reiniciar Docker"
+      ],
+      "correcta": 0,
+      "explicacion": "La búsqueda compara **vectores**, no el payload. Si cambia el texto, cambia su significado y hay que recalcular el embedding (`upsert` con el mismo id). `set_payload` es ideal para metadatos que no afectan al significado (destacado, disponible, fecha) y se aplica al momento, sin borrar nada."
+    },
+    {
+      "id": "n3-e13", "tipo": "verdadero_falso", "uso": ["examen"], "tema": "filtros_payload", "dificultad": 2,
+      "pregunta": "En Qdrant, `Filter(must=[A, B])` devuelve los puntos que cumplen **A o B** (basta con una de las dos condiciones).",
+      "correcta": false,
+      "explicacion": "Falso. `must` exige que se cumplan **todas** las condiciones (Y lógico). Para \"al menos una\" (O lógico) se usa `should`, y para excluir, `must_not`."
+    },
+    {
+      "id": "n3-e14", "tipo": "opcion_multiple", "uso": ["examen"], "tema": "alternativas", "dificultad": 3,
+      "pregunta": "Nébula Café quiere un buscador interno para unas **2.000 fichas**. Requisitos: lo usarán los **7 locales a la vez** desde una app, hay que **filtrar por local y por tipo de documento** mientras se busca, las fichas se actualizan cada semana y la empresa **no usa PostgreSQL**. Tienen un servidor con Docker. De estas opciones, ¿cuál encaja mejor?",
+      "opciones": [
+        "Qdrant en Docker: servidor con API, payload con filtros dentro de la búsqueda, upsert y delete",
+        "FAISS copiado dentro de la app de cada local",
+        "pgvector, instalando un PostgreSQL nuevo solo para esto",
+        "Milvus en un clúster distribuido de varios servidores"
+      ],
+      "correcta": 0,
+      "explicacion": "Los requisitos piden un **servidor** compartido (varios locales a la vez), **filtros por payload** durante la búsqueda y **actualizar/borrar** fácilmente: justo lo que trae Qdrant, y corre en el Docker que ya tienen. FAISS es una librería: cada local tendría su propia copia, sin payload ni filtros de serie y con las actualizaciones a mano. pgvector brilla cuando **ya** tienes PostgreSQL; montar uno solo para esto suma trabajo sin ventaja. Milvus está pensado para miles de millones de vectores: para 2.000 fichas es matar una mosca a cañonazos."
+    },
+    {
+      "id": "n3-e15", "tipo": "numerica", "uso": ["examen"], "tema": "top_k_fuerza_bruta", "dificultad": 3,
+      "pregunta": "Búsqueda por fuerza bruta con **N = 50.000** vectores de **d = 384** dimensiones. ¿Cuántos **millones** de multiplicaciones hace una búsqueda? (responde en millones; por ejemplo, 2.500.000 sería 2,5)",
+      "respuesta": 19.2, "tolerancia": 0.01,
+      "explicacion": "N × d = 50.000 × 384 = 19.200.000 multiplicaciones = 19,2 millones. Con un modelo de 1024 dimensiones serían 51,2 millones: la dimensión también encarece la búsqueda."
+    },
+    {
+      "id": "n3-e16", "tipo": "numerica", "uso": ["examen"], "tema": "qdrant_basico", "dificultad": 2,
+      "pregunta": "En una colección vacía haces dos `upsert`: primero 8 puntos con ids **0 a 7**, y después otros 8 puntos con ids **4 a 11**. ¿Cuántos puntos tiene la colección al final?",
+      "respuesta": 12, "tolerancia": 0.01,
+      "explicacion": "El segundo `upsert` **reemplaza** los ids que ya existían (4, 5, 6 y 7) e **inserta** los nuevos (8, 9, 10 y 11). Quedan los ids 0 a 11: 12 puntos, no 16. Por eso conviene que el id venga de un identificador estable (o del contenido): volver a indexar actualiza en vez de duplicar."
+    },
+
+    {
+      "id": "n3-e17", "tipo": "numerica", "uso": ["examen"], "tema": "top_k_fuerza_bruta", "dificultad": 2,
+      "pregunta": "Una búsqueda por fuerza bruta entre **500.000** vectores de **768** dimensiones. ¿Cuántos **millones** de multiplicaciones hace? (escribe solo el número de millones)",
+      "respuesta": 384,
+      "tolerancia": 0.5,
+      "explicacion": "N × d = 500.000 × 768 = 384.000.000 = 384 millones. Si fueran 1024 dimensiones serían 512 millones: el costo O(N·d) crece en línea recta con N y con d."
+    },
+    {
+      "id": "n3-e18", "tipo": "verdadero_falso", "uso": ["examen"], "tema": "memoria", "dificultad": 2,
+      "pregunta": "1.000.000 de vectores de **1024** dimensiones en **float16** ocupan **menos** memoria que 1.000.000 de vectores de **768** dimensiones en **float32**.",
+      "correcta": true,
+      "explicacion": "Verdadero. 1.000.000 × 1024 × 2 B ≈ 2,05 GB, frente a 1.000.000 × 768 × 4 B ≈ 3,07 GB. Dimensión y precisión son palancas independientes."
+    },
+    {
+      "id": "n3-e19", "tipo": "numerica", "uso": ["examen"], "tema": "memoria", "dificultad": 3,
+      "pregunta": "Estimas la memoria del grafo HNSW de una colección con **2.000.000** de puntos y `m = 16`, usando N × m × 2 × 4 bytes. ¿Cuántos **MB** son? (1 MB = 1.000.000 bytes)",
+      "respuesta": 256,
+      "tolerancia": 0.5,
+      "explicacion": "2.000.000 × 16 × 2 × 4 = 256.000.000 bytes = 256 MB. Los vectores de 1024 dims serían 8.192 MB: el grafo pesa poco (~3 %). La regla × 1,5 de Qdrant cubre además payload, índices y las copias temporales de la optimización."
+    },
+    {
+      "id": "n3-e20", "tipo": "opcion_multiple", "uso": ["examen"], "tema": "ann_hnsw", "dificultad": 3,
+      "pregunta": "Mides tu índice HNSW contra `SearchParams(exact=True)` y obtienes recall@10 = 0,99. Sin embargo, para muchas preguntas el RAG no recupera el trozo con la respuesta. ¿Qué es lo más probable?",
+      "opciones": [
+        "Hay que cambiar la métrica de COSINE a EUCLID con `update_collection`",
+        "El índice está bien: el problema está en lo que mide el recall del RAG (modelo de embeddings, troceado, pregunta), no en el atajo del índice",
+        "Hay que subir `hnsw_ef` a 1.000 para llegar a recall 1,00 y así el RAG acertará",
+        "El recall de 0,99 significa que el 99 % de las respuestas del RAG son correctas"
+      ],
+      "correcta": 1,
+      "explicacion": "El recall del índice compara aproximada vs. exacta: 0,99 significa que el atajo casi no pierde nada. Si el trozo correcto no sale ni con la búsqueda exacta, subir `hnsw_ef` no ayuda. Además, la métrica no se puede cambiar con `update_collection`."
+    },
+    {
+      "id": "n3-e21", "tipo": "opcion_multiple", "uso": ["examen"], "tema": "top_k_fuerza_bruta", "dificultad": 2,
+      "pregunta": "Tu buscador de 500 fichas tarda 300 ms por consulta. Mides: **embeber** la pregunta = 290 ms; **buscar** en la matriz = 0,05 ms. ¿Qué cambio ayudaría más?",
+      "opciones": [
+        "Reducir k de 5 a 3",
+        "Crear índices de payload",
+        "Acelerar el embedding: un modelo más pequeño, la GPU, o agrupar textos en lote",
+        "Pasar de búsqueda exacta a un índice HNSW"
+      ],
+      "correcta": 2,
+      "explicacion": "El costo de embeber depende del modelo (parámetros, tokens, GPU/CPU, lote); el de buscar, de N × d. Aquí casi todo el tiempo es embeber; un índice ANN ahorraría, como mucho, parte de 0,05 ms."
+    },
+    {
+      "id": "n3-e22", "tipo": "opcion_multiple", "uso": ["examen"], "tema": "palabras_vs_semantica", "dificultad": 2,
+      "pregunta": "Un barista busca **\"E-48\"** (un código que **no existe** en el manual de la Vesta 3000) en el buscador **semántico**. ¿Qué pasa?",
+      "opciones": [
+        "Devuelve una lista vacía, porque el código no existe",
+        "Lanza un error de Qdrant por consulta inválida",
+        "Devuelve la ficha correcta, porque bge-m3 entiende que E-48 es un error de la máquina",
+        "Devuelve igual 3 códigos \"parecidos\" (como E-58 o E-47) con similitud decente; un buscador por palabras no devolvería nada"
+      ],
+      "correcta": 3,
+      "explicacion": "Medido en la lección 1: la semántica devuelve E-58, E-21 y E-34 (similitudes ~0,4). El top-k siempre devuelve algo y, para el modelo, todos los códigos \"E-algo\" se parecen. Por palabras, \"e-48\" no coincide con nada: no devuelve nada, que es lo correcto. Por eso en el nivel 5 se combinan (búsqueda híbrida)."
+    },
+    {
+      "id": "n3-e23", "tipo": "opcion_multiple", "uso": ["examen"], "tema": "ann_hnsw", "dificultad": 2,
+      "pregunta": "Un colega prueba un índice IVF con 50.000 vectores **uniformes al azar** y obtiene recall@10 = 0,40 con `nprobe = 5`. Concluye: \"IVF no sirve para nuestros embeddings\". ¿Qué le dices?",
+      "opciones": [
+        "Que los vectores al azar no tienen la estructura de los embeddings reales: sirven para medir tiempo y memoria, no recall. Debe medir con datos reales (o con estructura)",
+        "Que tiene razón: si con vectores al azar sale 0,40, con embeddings reales saldrá peor",
+        "Que el recall no depende de los datos, solo de nprobe",
+        "Que debe aumentar la dimensión de los vectores al azar para que se parezcan a los reales"
+      ],
+      "correcta": 0,
+      "explicacion": "En la lección 3, el mismo IVF dio recall 0,96 con datos con estructura y 0,40 con vectores al azar. Los vectores aleatorios no tienen \"temas\": sus vecinos están repartidos por todas las celdas. Subir la dimensión los empeora aún más (maldición de la dimensionalidad)."
+    },
+    {
+      "id": "n3-e24", "tipo": "opcion_multiple", "uso": ["examen"], "tema": "ann_hnsw", "dificultad": 3,
+      "pregunta": "Una colección tiene 1.000.000 de puntos, pero un filtro muy restrictivo deja solo **40** que cumplen. ¿Qué estrategia es la más eficiente (y la que elige Qdrant si hay índice de payload)?",
+      "opciones": [
+        "Reconstruir el grafo con m = 64 antes de cada consulta",
+        "Comparar por fuerza bruta solo esos 40 candidatos",
+        "Recorrer el grafo HNSW completo y descartar los que no cumplen",
+        "Desactivar el filtro y filtrar después en Python"
+      ],
+      "correcta": 1,
+      "explicacion": "Con pocos candidatos, la búsqueda plana es exacta y baratísima (40 × d multiplicaciones). Recorrer el grafo saltando por puntos que no cumplen es ineficiente. El índice de payload le dice a Qdrant cuántos cumplen para que elija la estrategia. Filtrar después puede dejarte sin resultados."
+    },
+    {
+      "id": "n3-e25", "tipo": "multiple_respuesta", "uso": ["examen"], "tema": "qdrant_basico", "dificultad": 3,
+      "pregunta": "Tu colección ya tiene 2 millones de puntos. ¿Qué puedes cambiar **en caliente** con `update_collection`, sin crear otra colección? (marca todas)",
+      "opciones": [
+        "Las dimensiones (`size`) de 1024 a 768",
+        "La métrica de COSINE a DOT",
+        "Los parámetros de HNSW (por ejemplo `m` o `ef_construct`)",
+        "Activar la cuantización int8",
+        "Mover los vectores a disco (`on_disk`)"
+      ],
+      "correctas": [2, 3, 4],
+      "explicacion": "HNSW, cuantización, `on_disk` y los optimizadores son mutables (al cambiar HNSW, Qdrant reconstruye el grafo: estado yellow). `size` y la métrica son inmutables: `VectorParamsDiff` ni siquiera tiene esos campos. Para cambiarlos hay que crear otra colección y volver a cargar."
+    },
+    {
+      "id": "n3-e26", "tipo": "numerica", "uso": ["examen"], "tema": "qdrant_basico", "dificultad": 2,
+      "pregunta": "Tu script de carga crea los ids con `uuid.uuid4()` y lo ejecutas **3 veces** con las mismas **50** fichas sobre una colección que no se recrea. ¿Cuántos puntos quedan?",
+      "respuesta": 150,
+      "tolerancia": 0.5,
+      "explicacion": "`uuid4` da un id nuevo al azar en cada ejecución: 3 × 50 = 150 puntos, con cada ficha repetida 3 veces (aparecerán repetidas en el top-k). Con `uuid5(espacio, texto)` el id sale del contenido y quedarían 50."
+    },
+    {
+      "id": "n3-e27", "tipo": "opcion_multiple", "uso": ["examen"], "tema": "filtros_payload", "dificultad": 2,
+      "pregunta": "El punto 5 tiene payload `{\"texto\": \"Eclipse...\", \"precio\": 3600}`. ¿Qué payload tiene después de este código?",
+      "codigo": "cliente.set_payload(\"n3_nebula\", payload={\"disponible\": True}, points=[5])\ncliente.upsert(\"n3_nebula\", points=[PointStruct(id=5, vector=nuevo_vector)])",
+      "opciones": [
+        "`{}` (vacío): el upsert reemplazó el punto entero, sin payload",
+        "`{\"texto\": \"Eclipse...\", \"precio\": 3600, \"disponible\": true}`",
+        "`{\"disponible\": true}`",
+        "`{\"texto\": \"Eclipse...\", \"precio\": 3600}`"
+      ],
+      "correcta": 0,
+      "explicacion": "`set_payload` agrega `disponible` y conserva lo demás, pero luego `upsert` reemplaza el punto **completo** (vector y payload). Como no le pasaste payload, queda vacío. Lo comprobaste en la lección 5."
+    },
+    {
+      "id": "n3-e28", "tipo": "opcion_multiple", "uso": ["examen"], "tema": "filtros_payload", "dificultad": 2,
+      "pregunta": "Creas un índice de payload `KEYWORD` sobre el campo `precio`, que guarda **números** (1800, 3900...). ¿Qué pasa?",
+      "opciones": [
+        "Qdrant rechaza la creación del índice con un error",
+        "El índice queda vacío (0 puntos indexados): el filtro `Range` sigue funcionando sin acelerar y `order_by=\"precio\"` falla",
+        "Qdrant convierte los números a texto y el filtro `Range` deja de funcionar",
+        "Todo funciona igual de bien que con un índice INTEGER"
+      ],
+      "correcta": 1,
+      "explicacion": "Medido en la lección 5: `payload_schema` muestra el índice KEYWORD con 0 puntos (solo indexa textos). El rango se evalúa leyendo el payload de cada candidato y `order_by` pide un índice numérico. El tipo del índice debe coincidir con el uso: INTEGER/FLOAT para rangos."
+    },
+    {
+      "id": "n3-e29", "tipo": "opcion_multiple", "uso": ["examen"], "tema": "ann_hnsw", "dificultad": 2,
+      "pregunta": "En una colección con grafo HNSW ejecutas `query_points(col, query=q, limit=10, search_params=SearchParams(hnsw_ef=4))`. ¿Qué ocurre?",
+      "opciones": [
+        "Da error: hnsw_ef debe ser mayor que limit",
+        "Qdrant reconstruye el grafo con ef = 4 antes de buscar",
+        "Qdrant explora en realidad max(4, 10) = 10 candidatos; para más recall subirías hnsw_ef (por ejemplo a 64) sin reconstruir nada",
+        "Devuelve solo 4 resultados, porque hnsw_ef limita los resultados"
+      ],
+      "correcta": 2,
+      "explicacion": "Qdrant usa max(hnsw_ef, limit). En la lección 4, hnsw_ef = 1 y = 10 dieron el mismo recall (~0,85-0,9) y con 128 llegó a 1,00. `hnsw_ef` se ajusta por consulta: es el mando principal en producción."
+    },
+    {
+      "id": "n3-e30", "tipo": "multiple_respuesta", "uso": ["examen"], "tema": "filtros_payload", "dificultad": 2,
+      "pregunta": "Diseñas el payload de los trozos de un manual. ¿Qué decisiones son buenas? (marca todas)",
+      "opciones": [
+        "Guardar un `hash` del texto para saber si cambió y hay que recalcular el embedding",
+        "Pedir `with_payload=[\"fuente\"]` cuando solo necesitas la fuente, para traer respuestas más livianas",
+        "Guardar el precio como texto (`\"3900\"`) para poder filtrarlo con `Range`",
+        "Guardar `modelo` y `dimension` para detectar vectores generados con otro modelo"
+      ],
+      "correctas": [0, 1, 3],
+      "explicacion": "Modelo, dimensión, hash, fuente, sección, posición, fecha y versión del troceado sirven para filtrar y auditar. `with_payload` acepta una lista de campos. Pero un número guardado como texto **no** cumple un filtro `Range`: guarda los números como números."
+    },
+    {
+      "id": "n3-d1",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "diagnostico"
+      ],
+      "tema": "por_que_bd_vectorial",
+      "dificultad": 1,
+      "pregunta": "¿Para qué sirve principalmente una **base de datos vectorial**?",
+      "opciones": [
+        "Guardar vectores y encontrar rápido los más parecidos a una consulta",
+        "Guardar documentos comprimidos para que ocupen menos espacio",
+        "Generar respuestas de chat a partir de los textos que guarda",
+        "Entrenar el modelo de embeddings con los textos de la empresa"
+      ],
+      "correcta": 0,
+      "explicacion": "Una base de datos vectorial (como Qdrant) guarda vectores junto con sus datos extra y, dada una consulta, encuentra muy rápido los más parecidos, incluso entre millones. No redacta respuestas (eso lo hace el LLM), no entrena modelos y no es un compresor de archivos."
+    },
+    {
+      "id": "n3-d2",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "diagnostico"
+      ],
+      "tema": "ann_hnsw",
+      "dificultad": 2,
+      "pregunta": "Para responder en milisegundos entre millones de vectores, una base vectorial **no** compara la consulta con todos: usa una búsqueda aproximada que, a cambio, a veces se salta alguno de los más parecidos.",
+      "correcta": true,
+      "explicacion": "Verdadero. Comparar con todos (fuerza bruta) es exacto, pero lento con millones de vectores. Las bases vectoriales usan búsqueda **aproximada** (ANN; Qdrant usa HNSW, un grafo con 'atajos'): revisan solo una parte y, de vez en cuando, se les escapa algún vecino real. Cuánto se pierde se mide con el **recall**."
+    },
+    {
+      "id": "n3-d3",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "diagnostico"
+      ],
+      "tema": "filtros_payload",
+      "dificultad": 2,
+      "pregunta": "Guardas en una base vectorial las fichas de la carta de un café y, junto a cada vector, su categoría (`bebida` o `comida`). Un cliente pide *\"algo dulce para tomar\"*. ¿Qué te permite esa categoría guardada?",
+      "opciones": [
+        "Buscar lo más parecido a «dulce» solo entre las bebidas",
+        "Que el embedding de «dulce» salga más preciso y rápido",
+        "Saltarte el cálculo del embedding de la pregunta",
+        "Ordenar los resultados alfabéticamente por su nombre"
+      ],
+      "correcta": 0,
+      "explicacion": "Los datos extra de cada punto (el **payload**) sirven para **filtrar**: la base busca por parecido solo entre los puntos que cumplen la condición (categoría = bebida). No cambian el embedding, no evitan calcular el vector de la pregunta y no tienen que ver con el orden alfabético: los resultados se ordenan por parecido."
+    },
+    {
+      "id": "n3-q44",
+      "tipo": "numerica",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "cuantizacion",
+      "dificultad": 2,
+      "pregunta": "Con **cuantización binaria** cada dimensión se guarda en 1 bit (solo el signo). ¿Cuántos **bytes** ocupa un vector de bge-m3 (1024 dimensiones)?",
+      "respuesta": 128,
+      "tolerancia": 0.5,
+      "explicacion": "1024 bits ÷ 8 bits por byte = 128 B, 32 veces menos que float32 (4096 B). Para comparar dos vectores binarios se cuentan los bits distintos (distancia de Hamming). Medido en el laboratorio: binaria sin rescore MRR 0,947; con rescore ×2 vuelve a 0,974. `uv run curso glosario distancia-de-hamming`."
+    }
+  ]
+}

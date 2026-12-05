@@ -1,0 +1,75 @@
+{
+  "nivel": 0,
+  "slug": "nivel_0_preparacion",
+  "titulo": "Preparación del laboratorio",
+  "descripcion": "Deja listo tu laboratorio de IA local: la terminal, uv y el entorno .venv, Docker con Qdrant, Ollama con sus modelos y VS Code para ejecutar las lecciones celda a celda. Al final sabrás comprobar que todo funciona y arreglar los fallos más típicos.",
+  "insignia": "Mecánico/a del laboratorio",
+  "horas_estimadas": 3.5,
+  "requiere": ["ollama", "qdrant"],
+  "objetivos": [
+    "Al terminar sabrás explicar con palabras sencillas qué vas a construir en el curso y qué papel cumplen Python, Ollama y Qdrant.",
+    "Sabrás moverte en PowerShell lo justo: cambiar de carpeta, listar archivos, repetir y autocompletar comandos, y cortar uno con Ctrl+C.",
+    "Entenderás qué es uv y un entorno virtual (.venv), y por qué usamos `uv sync` y `uv run`.",
+    "Podrás explicar imagen, contenedor, puerto y volumen de Docker, y usar `docker compose up -d`, `ps`, `logs` y `down`.",
+    "Sabrás qué es una IA local, usar `ollama pull/list/run/ps` y hablar con la API de Ollama en el puerto 11434 desde Python.",
+    "Medirás la velocidad del modelo (tokens por segundo) con `eval_count` y `eval_duration`.",
+    "Ejecutarás las lecciones celda a celda en VS Code con el intérprete correcto (.venv).",
+    "Calcularás cuánto ocupa un vector float32 (1024 × 4 = 4096 bytes), distinguirás KB de KiB y sabrás leer la ficha de un modelo (`ollama show`): la dimensión es un dato del modelo.",
+    "Diagnosticarás y resolverás los problemas típicos: puerto ocupado, Docker apagado, modelo no descargado, intérprete equivocado y OneDrive bloqueando .venv."
+  ],
+  "lecciones": [
+    {"archivo": "lecciones/01_verificar_entorno.py", "titulo": "¿Está todo listo? Verifica tu laboratorio", "minutos": 20},
+    {"archivo": "lecciones/02_hola_ia_local.py", "titulo": "¡Hola, IA local! Tu primer chat desde Python", "minutos": 25},
+    {"archivo": "lecciones/03_docker_y_qdrant.py", "titulo": "Docker y Qdrant: tu base de datos en un contenedor", "minutos": 25},
+    {"archivo": "lecciones/04_cuanto_pesa.py", "titulo": "¿Cuánto pesa? Vectores, modelos y memoria", "minutos": 20}
+  ],
+  "ejercicios": [
+    {
+      "id": "0.1",
+      "titulo": "Funciones de diagnóstico",
+      "descripcion": "Escribe funciones puras que detectan modelos faltantes (entendiendo ':latest'), arman un informe con ✅/❌ y clasifican mensajes de error reales.",
+      "archivo": "ejercicios/ej_0_1_diagnostico.py",
+      "prueba": "pruebas/test_ej_0_1.py",
+      "solucion": "soluciones/ej_0_1_diagnostico.py",
+      "puntos": 10,
+      "obligatorio": true,
+      "pistas": [
+        "Empieza por `nombre_completo`: las otras tres funciones son más fáciles cuando esa ya funciona. Para limpiar un texto tienes `.strip()` y `.lower()`; para saber si trae etiqueta, pregunta si `\":\" in modelo`.",
+        "En `modelos_faltantes`, primero convierte TODOS los instalados con `nombre_completo` (un `set` es ideal). Luego recorre `requeridos` en orden y guarda en otro `set` las claves que ya revisaste para no repetir. Añade a la lista el nombre ORIGINAL, no el normalizado.",
+        "Para `formatear_informe`: `lineas = [f\"{ICONO_OK if ok else ICONO_FALLO} {nombre}\" for nombre, ok in resultados.items()]`, luego añade `\"\"` y `f\"{correctas} de {len(resultados)} comprobaciones OK\"` y une con `\"\\n\".join(lineas)`. En `diagnosticar`, `m = mensaje_error.lower()` y una cadena de `if` en el orden a) ... f), cada uno con su `return`."
+      ]
+    },
+    {
+      "id": "0.2",
+      "titulo": "Pregúntale a tu IA local",
+      "descripcion": "Escribe preguntar_al_modelo(pregunta) -> str con la librería ollama y medir_respuesta(pregunta), que además calcula tokens por segundo.",
+      "archivo": "ejercicios/ej_0_2_preguntar.py",
+      "prueba": "pruebas/test_ej_0_2.py",
+      "solucion": "soluciones/ej_0_2_preguntar.py",
+      "puntos": 10,
+      "obligatorio": true,
+      "pistas": [
+        "Mira el punto 3 de la lección 02: allí se usa `cliente.chat(...)`. Los mensajes son una lista de diccionarios con `role` y `content`; para una pregunta simple basta uno con `\"role\": \"user\"`.",
+        "La llamada completa es `r = cliente.chat(model=MODELO_LLM, messages=[{\"role\": \"user\", \"content\": pregunta}], options={\"temperature\": 0})` y el texto está en `r.message.content`. No olvides `.strip()`.",
+        "En `medir_respuesta`: `tokens = r.eval_count`, `segundos = r.eval_duration / NS_POR_SEGUNDO` y `tokens_por_segundo = tokens / segundos if segundos > 0 else 0.0`. Devuelve un diccionario con las 4 claves exactas: texto, tokens, segundos, tokens_por_segundo."
+      ]
+    }
+  ],
+  "caso": {
+    "archivo": "caso_practico.md",
+    "referencia": "soluciones/caso_referencia.md",
+    "entregables": [
+      "Diagnóstico de cada síntoma",
+      "Plan de arreglo en orden",
+      "Cómo comprobar que quedó resuelto",
+      "Mensaje para Valentina"
+    ],
+    "rubrica": [
+      {"criterio": "Diagnóstico", "descripcion": "Identifica correctamente la causa de cada uno de los 6 síntomas (A-F), incluido que el síntoma F no es un fallo, y lo explica con sus palabras a partir del mensaje de error.", "max": 4},
+      {"criterio": "Plan en orden", "descripcion": "Propone pasos concretos (comandos o clics exactos) y en un orden lógico: primero Docker Desktop, luego el puerto ocupado, luego levantar Qdrant; modelo, intérprete y .venv resueltos sin mezclar causas.", "max": 3},
+      {"criterio": "Verificación", "descripcion": "Indica cómo comprobar cada arreglo con un comando o resultado esperado concreto (docker compose ps, ollama list, lección 01 con todo en ✅, etc.).", "max": 2},
+      {"criterio": "Prevención y comunicación", "descripcion": "El mensaje a Valentina es claro, amable y sin jerga innecesaria, e incluye al menos dos hábitos para que no vuelva a pasar.", "max": 2}
+    ]
+  },
+  "examen": {"num_preguntas": 10, "minutos": 15, "aprobado": 0.9}
+}

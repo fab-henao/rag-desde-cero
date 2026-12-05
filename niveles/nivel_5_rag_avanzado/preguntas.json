@@ -1,0 +1,1459 @@
+{
+  "nivel": 5,
+  "preguntas": [
+    {
+      "id": "n5-d1",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "diagnostico"
+      ],
+      "tema": "bm25",
+      "dificultad": 1,
+      "pregunta": "Un barista necesita encontrar en los documentos el código exacto de cliente **NB-2207**. ¿Qué tipo de búsqueda suele encontrarlo mejor?",
+      "opciones": [
+        "Una búsqueda por palabras clave, que premia coincidencias exactas",
+        "Una búsqueda por significado, que entiende sinónimos y paráfrasis",
+        "Preguntarle directamente al LLM, que recuerda los códigos internos",
+        "Una búsqueda en internet, que tiene más documentos para comparar"
+      ],
+      "correcta": 0,
+      "explicacion": "Los códigos y nombres raros son el punto fuerte de la búsqueda **por palabras clave** (como BM25): una palabra que aparece en muy pocos trozos vale mucho. La búsqueda por significado (embeddings) es excelente con sinónimos, pero puede confundir códigos parecidos (NB-2207 y NB-7022). El LLM no conoce tus códigos internos, e internet no tiene tus documentos privados. Por eso muchos RAG combinan ambas búsquedas (**búsqueda híbrida**)."
+    },
+    {
+      "id": "n5-d2",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "diagnostico"
+      ],
+      "tema": "llm_juez",
+      "dificultad": 2,
+      "pregunta": "Si le pides a otro LLM que califique automáticamente las respuestas de tu RAG, sus notas son tan confiables que ya no hace falta revisar ninguna a mano.",
+      "correcta": false,
+      "explicacion": "Falso. Usar un LLM como **juez** (LLM-as-judge) ahorra mucho trabajo, pero es un instrumento imperfecto: puede premiar respuestas largas, preferir textos de su propio modelo o pasar por alto un precio inventado. Por eso se calibra con respuestas 'trampa' cuya nota ya conoces y se revisa a mano una muestra de sus notas."
+    },
+    {
+      "id": "n5-d3",
+      "tipo": "numerica",
+      "uso": [
+        "diagnostico"
+      ],
+      "tema": "metricas",
+      "dificultad": 2,
+      "pregunta": "Tienes 10 preguntas de prueba. En 8 de ellas, el trozo correcto aparece entre los 4 primeros resultados del buscador. ¿Qué fracción de preguntas acertó el buscador? (escribe un decimal entre 0 y 1)",
+      "respuesta": 0.8,
+      "tolerancia": 0.001,
+      "explicacion": "8/10 = 0.8. Esa métrica se llama **hit rate@4**: la fracción de preguntas con al menos un trozo correcto entre los 4 primeros. La estudiarás en este nivel."
+    },
+    {
+      "id": "n5-q01",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "metricas",
+      "dificultad": 1,
+      "pregunta": "¿Qué mide **hit@k** para una pregunta?",
+      "opciones": [
+        "Si hay al menos un trozo relevante entre los k primeros resultados (1 o 0)",
+        "Qué fracción de los k trozos recuperados es relevante",
+        "La posición exacta del primer trozo relevante",
+        "Cuántos trozos relevantes existen en toda la colección"
+      ],
+      "correcta": 0,
+      "explicacion": "hit@k vale 1 si al menos uno de los k primeros es relevante y 0 si no. La fracción de relevantes entre los k es la **precision@k**; la posición del primero se usa en el **rango recíproco** (MRR)."
+    },
+    {
+      "id": "n5-q02",
+      "tipo": "numerica",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "metricas",
+      "dificultad": 1,
+      "pregunta": "Para la pregunta \"¿Cuánto cuesta el Café Aurora?\", el primer trozo relevante aparece en la **posición 4**. ¿Cuánto vale su rango recíproco (RR)?",
+      "respuesta": 0.25,
+      "tolerancia": 0.001,
+      "explicacion": "RR = 1 / posición del primer relevante = 1/4 = 0.25. Si hubiera salido en la posición 1, valdría 1. El MRR es el promedio de los RR de todas las preguntas."
+    },
+    {
+      "id": "n5-q03",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "evaluacion",
+      "dificultad": 1,
+      "pregunta": "Para comparar dos configuraciones de RAG de forma justa, hay que medirlas con el **mismo** conjunto de evaluación.",
+      "correcta": true,
+      "explicacion": "Verdadero. Si cambias las preguntas entre una medición y otra, no sabes si la diferencia viene de la configuración o de que las preguntas eran más fáciles. El conjunto de evaluación se congela."
+    },
+    {
+      "id": "n5-q04",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "bm25",
+      "dificultad": 1,
+      "pregunta": "En los documentos de Nébula Café, ¿qué palabra tiene el **IDF más alto** (es decir, vale más para BM25)?",
+      "opciones": [
+        "de",
+        "café",
+        "máquina",
+        "NB-2207"
+      ],
+      "correcta": 3,
+      "explicacion": "El IDF premia las palabras raras: log(total de trozos / trozos que la contienen). \"NB-2207\" (el código de cliente para Técnica Andes) aparece en un solo trozo; \"de\" aparece en casi todos y no aporta casi nada."
+    },
+    {
+      "id": "n5-q05",
+      "tipo": "completar",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "hibrida_rrf",
+      "dificultad": 1,
+      "pregunta": "Completa con la sigla de tres letras: la técnica que fusiona varios rankings sumando 1/(60 + posición) para cada trozo se abrevia ____.",
+      "respuestas_aceptadas": [
+        "RRF"
+      ],
+      "explicacion": "RRF = Reciprocal Rank Fusion. Solo usa posiciones, por eso puede combinar rankings con puntajes en escalas distintas (coseno y BM25)."
+    },
+    {
+      "id": "n5-q06",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "umbral",
+      "dificultad": 1,
+      "pregunta": "Si le preguntas al buscador vectorial \"¿Cuál es la capital de Francia?\", devuelve **menos** trozos que con una pregunta sobre Nébula Café, porque ninguno se parece.",
+      "correcta": false,
+      "explicacion": "Falso. La búsqueda siempre devuelve los k trozos más parecidos, aunque se parezcan poco. Lo que cambia es el **score**: para \"capital de Francia\" el mejor ronda 0.33, mientras que las preguntas reales superan 0.44. Por eso se usa un umbral."
+    },
+    {
+      "id": "n5-q07",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "reranking",
+      "dificultad": 1,
+      "pregunta": "¿Qué hace un **reranker** en un RAG?",
+      "opciones": [
+        "Reordena unos pocos candidatos de la búsqueda con un modelo más preciso que lee pregunta y trozo juntos",
+        "Vuelve a calcular los embeddings de toda la colección con un modelo mejor",
+        "Reescribe la pregunta del usuario antes de buscar",
+        "Elimina los trozos duplicados de la base vectorial"
+      ],
+      "correcta": 0,
+      "explicacion": "El reranker toma los mejores candidatos (por ejemplo 8 o 10) y los vuelve a ordenar con un modelo más lento pero más fino (un cross-encoder como bge-reranker o un LLM como juez). Reescribir la pregunta es otra técnica (query rewriting)."
+    },
+    {
+      "id": "n5-q08",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "llm_juez",
+      "dificultad": 1,
+      "pregunta": "El contexto dice \"Café Aurora: … Precio: $3.900\" y el RAG responde \"El Café Aurora cuesta $4.500\". ¿Qué falla?",
+      "opciones": [
+        "La fidelidad: la respuesta afirma algo que no respalda el contexto",
+        "La relevancia: la respuesta no habla de lo que se preguntó",
+        "El hit rate: la búsqueda no trajo el trozo correcto",
+        "Nada: la respuesta es breve y directa"
+      ],
+      "correcta": 0,
+      "explicacion": "La respuesta sí contesta la pregunta (es relevante) y el trozo correcto sí estaba en el contexto (hubo hit), pero inventa el precio: es **infiel** (una alucinación). La fidelidad mide si todo lo que afirma la respuesta está en el contexto."
+    },
+    {
+      "id": "n5-q09",
+      "tipo": "numerica",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "metricas",
+      "dificultad": 2,
+      "pregunta": "En la colección hay **3** trozos relevantes para una pregunta. Entre los 4 trozos recuperados aparecen **2** de ellos. ¿Cuánto vale el **recall@4**? (redondea a 2 decimales)",
+      "respuesta": 0.67,
+      "tolerancia": 0.01,
+      "explicacion": "recall@4 = relevantes encontrados / total de relevantes = 2/3 ≈ 0.67. Ojo: la precision@4 sería 2/4 = 0.5, porque divide por los recuperados, no por los relevantes."
+    },
+    {
+      "id": "n5-q10",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "metricas",
+      "dificultad": 2,
+      "pregunta": "¿Qué imprime este código?",
+      "codigo": "rankings = [[\"a\", \"b\", \"c\"], [\"d\", \"e\", \"f\"], [\"g\", \"h\", \"i\"]]\nrelevantes = [{\"b\"}, {\"x\"}, {\"g\"}]\nrr = []\nfor r, rel in zip(rankings, relevantes):\n    pos = next((i for i, x in enumerate(r, 1) if x in rel), None)\n    rr.append(1 / pos if pos else 0)\nprint(round(sum(rr) / len(rr), 2))",
+      "opciones": [
+        "0.5",
+        "0.75",
+        "0.67",
+        "1.5"
+      ],
+      "correcta": 0,
+      "explicacion": "Es el MRR. Pregunta 1: \"b\" está en la posición 2 → 0.5. Pregunta 2: \"x\" no aparece → 0. Pregunta 3: \"g\" está en la posición 1 → 1. Promedio: (0.5 + 0 + 1) / 3 = 0.5. 0.75 sería olvidar la pregunta que falla en el divisor; 1.5 es la suma sin promediar."
+    },
+    {
+      "id": "n5-q11",
+      "tipo": "multiple_respuesta",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "bm25",
+      "dificultad": 2,
+      "pregunta": "¿En cuáles de estas consultas esperas que **BM25** funcione bien (o mejor que la vectorial)? Marca todas las correctas.",
+      "opciones": [
+        "\"E-47\"",
+        "\"NB-2207\"",
+        "\"¿Dónde encuentro la contraseña de internet?\" (el documento dice \"la clave viene impresa en el ticket\")",
+        "\"Técnica Andes\"",
+        "\"¿Dónde puedo cargar mi notebook?\" (el documento dice \"Todos los locales tienen enchufes en la barra larga\")"
+      ],
+      "correctas": [
+        0,
+        1,
+        3
+      ],
+      "explicacion": "BM25 compara palabras exactas y premia las raras: códigos (E-47, NB-2207) y nombres propios (Técnica Andes). Falla cuando la pregunta usa sinónimos sin palabras en común con el documento: \"contraseña de internet\" vs. \"clave del wifi\", \"cargar mi notebook\" vs. \"enchufes\". Con esa última, BM25 incluso se va al trozo de mascotas, porque comparte \"puedo\" y \"mi\" con \"¿Puedo ir con mi mascota?\". En esos casos gana la búsqueda vectorial, que entiende que \"notebook\" ≈ \"computador\"."
+    },
+    {
+      "id": "n5-q12",
+      "tipo": "numerica",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "hibrida_rrf",
+      "dificultad": 2,
+      "pregunta": "Con RRF (constante 60), un trozo aparece en la **posición 2** de la búsqueda vectorial y en la **posición 5** de BM25. ¿Cuál es su puntaje RRF? (redondea a 4 decimales)",
+      "respuesta": 0.0315,
+      "tolerancia": 0.0001,
+      "explicacion": "1/(60+2) + 1/(60+5) = 1/62 + 1/65 = 0.016129 + 0.015385 = 0.031514 ≈ 0.0315. Fíjate que el puntaje RRF vale unas centésimas: no es una similitud y no sirve para un umbral de 0.40. Error típico: contar las posiciones desde 0 (1/61 + 1/64 ≈ 0.0320)."
+    },
+    {
+      "id": "n5-q13",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "umbral",
+      "dificultad": 2,
+      "pregunta": "Mides el score del mejor trozo para tus preguntas. Dentro de dominio, el **más bajo** es 0.44. Fuera de dominio obtienes 0.30, 0.33 y 0.38. ¿Qué umbral separa perfectamente estos datos?",
+      "opciones": [
+        "0.30",
+        "0.35",
+        "0.40",
+        "0.50"
+      ],
+      "correcta": 2,
+      "explicacion": "Con 0.40 se rechazan las tres de fuera (todas < 0.40) y se aceptan todas las de dentro (todas ≥ 0.44). Con 0.35 se cuela la de 0.38 (fuga) y con 0.30 se cuelan todas; con 0.50 rechazarías la pregunta válida de 0.44 (rechazo falso)."
+    },
+    {
+      "id": "n5-q14",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "hibrida_rrf",
+      "dificultad": 2,
+      "pregunta": "Como la búsqueda híbrida combina dos buscadores, su hit rate siempre es igual o mayor que el del mejor de los dos por separado.",
+      "correcta": false,
+      "explicacion": "Falso. En la lección 2 lo viste: con el corpus de Nébula Café la vectorial sola acertó 19/19 con k=4 y la híbrida quedó por debajo, porque cuando BM25 trae ruido (sin palabras en común con la pregunta), RRF lo mezcla con lo bueno y puede empujar fuera del top k al trozo correcto. Por eso se mide."
+    },
+    {
+      "id": "n5-q15",
+      "tipo": "ordenar",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "experimentos",
+      "dificultad": 2,
+      "pregunta": "Ordena los pasos de un experimento A/B bien hecho:",
+      "elementos": [
+        "Congelar el conjunto de evaluación y escribir la regla de decisión",
+        "Medir la configuración base",
+        "Cambiar una sola variable (por ejemplo, el tamaño de chunk)",
+        "Medir la nueva configuración con el mismo conjunto",
+        "Comparar pregunta por pregunta y decidir con la regla escrita"
+      ],
+      "explicacion": "Primero se fija con qué y cómo se va a decidir (para no acomodar la regla al resultado), luego se mide la base, se cambia una sola cosa, se mide igual y se compara. Mirar qué preguntas cambiaron evita celebrar diferencias de una sola pregunta."
+    },
+    {
+      "id": "n5-q16",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "reescritura",
+      "dificultad": 2,
+      "pregunta": "¿En qué consiste **HyDE**?",
+      "opciones": [
+        "El LLM escribe una respuesta hipotética y se busca con el embedding de esa respuesta",
+        "El LLM genera 3 versiones de la pregunta y se fusionan los resultados con RRF",
+        "El LLM corrige la ortografía de la pregunta antes de buscar",
+        "El LLM elige qué documento usar según el título"
+      ],
+      "correcta": 0,
+      "explicacion": "HyDE (Hypothetical Document Embeddings) busca con una respuesta inventada porque una respuesta \"se parece\" más a un trozo de documento que una pregunta. Ese texto nunca se muestra al usuario. Generar 3 versiones es multi-query; corregir la pregunta es reescritura."
+    },
+    {
+      "id": "n5-q17",
+      "tipo": "multiple_respuesta",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "llm_juez",
+      "dificultad": 2,
+      "pregunta": "¿Cuáles son **sesgos conocidos** de usar un LLM como juez? Marca todas las correctas.",
+      "opciones": [
+        "Premiar respuestas más largas aunque no sean mejores (verbosidad)",
+        "Favorecer textos generados por su mismo modelo (autopreferencia)",
+        "Al comparar dos respuestas, preferir la que aparece primero (posición)",
+        "Necesitar siempre la respuesta ideal escrita por un humano para poder puntuar"
+      ],
+      "correctas": [
+        0,
+        1,
+        2
+      ],
+      "explicacion": "Verbosidad, autopreferencia y posición son sesgos documentados. Para medir fidelidad no hace falta una respuesta ideal: basta comparar la respuesta con el contexto. Se mitigan con rúbricas claras, temperatura 0, evaluar en ambos órdenes, usar otro modelo como juez y revisar una muestra a mano."
+    },
+    {
+      "id": "n5-q18",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "llm_juez",
+      "dificultad": 3,
+      "pregunta": "Pregunta: \"¿Cuánto cuesta el Agujero Negro?\". El trozo recuperado en la **posición 1** contiene toda la sección de bebidas de autor (Café Aurora $3.900, Eclipse $3.600, Polvo de Estrellas $3.700, Agujero Negro $3.200). El RAG responde \"$3.900\". ¿Cuál es el diagnóstico más preciso?",
+      "opciones": [
+        "Fallo de generación: la recuperación fue perfecta, pero el LLM confundió precios dentro de un trozo con muchos datos parecidos",
+        "Fallo de recuperación: el hit rate@4 es 0 para esta pregunta",
+        "Fallo de umbral: la pregunta es fuera de dominio",
+        "Fallo de BM25: la palabra \"Agujero\" tiene IDF bajo"
+      ],
+      "correcta": 0,
+      "explicacion": "El trozo correcto salió primero (hit = 1, RR = 1), así que la búsqueda cumplió. El error está en la generación: el modelo tomó el precio equivocado. Por eso se mide la fidelidad aparte. Mejoras posibles: trozos más pequeños para listas de precios o un modelo que lea con más cuidado."
+    },
+    {
+      "id": "n5-q19",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "umbral",
+      "dificultad": 3,
+      "pregunta": "Tu equipo aplica un umbral de 0.45 al score de la **búsqueda híbrida con RRF** y descubre que el sistema rechaza **todas** las preguntas, incluso \"¿Cuánto cuesta el Café Aurora?\". ¿Por qué?",
+      "opciones": [
+        "El puntaje RRF suma 1/(60 + posición): nunca pasa de unas centésimas y no mide parecido",
+        "BM25 bajó los scores de todas las preguntas porque no entiende sinónimos",
+        "El modelo de embeddings bge-m3 no funciona con búsqueda híbrida",
+        "Hay que usar k más grande para que los scores suban"
+      ],
+      "correcta": 0,
+      "explicacion": "Con constante 60, el máximo posible con dos listas es 2 × 1/61 ≈ 0.033. El puntaje RRF mide posiciones, no similitud. El umbral debe aplicarse al coseno del mejor candidato vectorial o al puntaje de un reranker."
+    },
+    {
+      "id": "n5-q20",
+      "tipo": "numerica",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "experimentos",
+      "dificultad": 3,
+      "pregunta": "Con las 19 preguntas dentro de dominio de `evaluacion.json`, la configuración A tiene hit rate@4 = 0.89 y la B, 0.95 (redondeados). ¿Cuántas **preguntas** de diferencia hay entre ellas?",
+      "respuesta": 1,
+      "tolerancia": 0,
+      "explicacion": "Cada pregunta vale 1/19 ≈ 0.053. 0.89 ≈ 17/19 y 0.95 ≈ 18/19: la diferencia es **una sola pregunta**. Con un conjunto tan pequeño, una diferencia así no es concluyente: mira qué pregunta cambió y por qué, o amplía el conjunto."
+    },
+    {
+      "id": "n5-e01",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "metricas",
+      "dificultad": 2,
+      "pregunta": "Por el solapamiento, el dato \"15 días hábiles\" quedó en **dos** trozos vecinos (los dos son relevantes). El buscador devuelve 4 trozos y solo uno de esos dos está entre ellos. ¿Cuánto valen hit@4 y recall@4?",
+      "opciones": [
+        "hit@4 = 1 y recall@4 = 0.5",
+        "hit@4 = 0.5 y recall@4 = 0.5",
+        "hit@4 = 1 y recall@4 = 0.25",
+        "hit@4 = 0.25 y recall@4 = 1"
+      ],
+      "correcta": 0,
+      "explicacion": "hit@4 solo pregunta si hay **al menos uno** relevante: sí → 1. recall@4 pregunta qué fracción de **todos** los relevantes apareció: 1 de 2 → 0.5. 0.25 sería la precision@4 (1 relevante / 4 recuperados)."
+    },
+    {
+      "id": "n5-e02",
+      "tipo": "numerica",
+      "uso": [
+        "examen"
+      ],
+      "tema": "metricas",
+      "dificultad": 2,
+      "pregunta": "Mides 4 preguntas. El primer trozo relevante aparece en las posiciones: **1**, **2**, **no aparece** y **4**. ¿Cuál es el MRR? (4 decimales)",
+      "respuesta": 0.4375,
+      "tolerancia": 0.001,
+      "explicacion": "RR de cada una: 1, 1/2, 0 y 1/4. MRR = (1 + 0.5 + 0 + 0.25) / 4 = 1.75 / 4 = 0.4375. La pregunta que no encuentra nada suma 0 pero **sí cuenta** en el divisor."
+    },
+    {
+      "id": "n5-e03",
+      "tipo": "numerica",
+      "uso": [
+        "examen"
+      ],
+      "tema": "metricas",
+      "dificultad": 2,
+      "pregunta": "Pides k = 5 trozos para \"¿Cómo se distribuyen las propinas?\" y 2 de los 5 son relevantes. ¿Cuánto vale la **precision@5**?",
+      "respuesta": 0.4,
+      "tolerancia": 0.001,
+      "explicacion": "precision@5 = relevantes entre los recuperados / k = 2/5 = 0.4. Los otros 3 trozos son texto que el LLM tendrá que leer sin que le sirva."
+    },
+    {
+      "id": "n5-e04",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "examen"
+      ],
+      "tema": "metricas",
+      "dificultad": 2,
+      "pregunta": "Al aumentar k (de 2 a 4, por ejemplo), el hit rate@k de un buscador nunca puede disminuir.",
+      "correcta": true,
+      "explicacion": "Verdadero. Los k primeros de una búsqueda con k más grande incluyen a los de k más chico: si un relevante ya estaba entre los 2 primeros, sigue estando entre los 4 primeros. Lo que sí suele bajar al subir k es la precision."
+    },
+    {
+      "id": "n5-e05",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "bm25",
+      "dificultad": 2,
+      "pregunta": "¿Qué imprime este código, que usa la función de tokenización que emplea BM25 en el curso?",
+      "codigo": "from comun import tokenizar\nprint(tokenizar(\"Código NB-2207, ¡llámanos!\"))",
+      "opciones": [
+        "['Código', 'NB-2207', 'llámanos']",
+        "['codigo', 'nb', '2207', 'llamanos']",
+        "['codigo', 'nb-2207', 'llamanos']",
+        "['codigo', 'nb-2207,', 'llamanos!']"
+      ],
+      "correcta": 2,
+      "explicacion": "`tokenizar` pasa a minúsculas, quita las tildes, descarta la puntuación y mantiene juntos los códigos con guion. Así \"NB-2207\" queda como un solo token raro (`nb-2207`) con IDF alto, que es justo lo que permite a BM25 encontrarlo."
+    },
+    {
+      "id": "n5-e06",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "bm25",
+      "dificultad": 3,
+      "pregunta": "BM25 no encuentra el trozo correcto para \"¿En qué fecha nació la empresa?\", aunque la búsqueda vectorial lo deja en la posición 1. ¿Por qué?",
+      "opciones": [
+        "El trozo dice \"Nébula Café fue fundada el 14 de marzo de 2019\": no comparte con la pregunta ninguna palabra rara, solo palabras comunes con IDF bajo",
+        "BM25 no funciona con preguntas en español",
+        "El trozo es demasiado largo para BM25",
+        "BM25 solo busca en el título de los documentos"
+      ],
+      "correcta": 0,
+      "explicacion": "BM25 compara palabras: \"nació\" y \"empresa\" no aparecen en el trozo, que dice \"fundada\" y \"Nébula Café\". Las coincidencias son palabras como \"de\" o \"la\", que están en todas partes. La vectorial entiende que \"nació\" ≈ \"fue fundada\". Por eso se combinan."
+    },
+    {
+      "id": "n5-e07",
+      "tipo": "numerica",
+      "uso": [
+        "examen"
+      ],
+      "tema": "hibrida_rrf",
+      "dificultad": 2,
+      "pregunta": "Imagina RRF con **constante 0**: un trozo aparece **1.º** en una lista y **4.º** en otra. ¿Cuál es su puntaje?",
+      "respuesta": 1.25,
+      "tolerancia": 0.001,
+      "explicacion": "1/(0+1) + 1/(0+4) = 1 + 0.25 = 1.25. Con constante 0, ser 1.º en una sola lista (1.0) pesa casi tanto como aparecer en ambas. La constante 60 suaviza esa diferencia para que importe más aparecer bien en **varias** listas."
+    },
+    {
+      "id": "n5-e08",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "hibrida_rrf",
+      "dificultad": 2,
+      "pregunta": "¿Por qué la búsqueda híbrida fusiona con RRF en vez de sumar directamente el coseno y el puntaje BM25?",
+      "opciones": [
+        "Porque están en escalas distintas (el coseno va de 0 a 1 y BM25 puede valer 6 o 12): sumarlos haría que BM25 aplastara al coseno",
+        "Porque RRF es más preciso que cualquier buscador individual",
+        "Porque Qdrant no permite leer el score coseno",
+        "Porque BM25 no devuelve puntajes, solo posiciones"
+      ],
+      "correcta": 0,
+      "explicacion": "Los puntajes no son comparables. RRF usa solo posiciones, que sí lo son. No es \"más preciso\" por definición (a veces la híbrida pierde), y tanto Qdrant como BM25 sí entregan puntajes."
+    },
+    {
+      "id": "n5-e09",
+      "tipo": "multiple_respuesta",
+      "uso": [
+        "examen"
+      ],
+      "tema": "umbral",
+      "dificultad": 3,
+      "pregunta": "Sobre el **umbral de score** para preguntas fuera de dominio, ¿qué afirmaciones son correctas? Marca todas.",
+      "opciones": [
+        "Se elige mirando los scores de preguntas dentro y fuera de dominio",
+        "Un umbral demasiado alto produce rechazos falsos (\"no lo sé\" ante preguntas válidas)",
+        "Se puede aplicar directamente al puntaje RRF de la búsqueda híbrida",
+        "Preguntas \"cercanas\", como \"¿Cuál es el horario de la farmacia de Barrio Italia?\", pueden superarlo",
+        "Con un buen umbral ya no hace falta pedirle al LLM que responda \"No lo encuentro en los documentos\""
+      ],
+      "correctas": [
+        0,
+        1,
+        3
+      ],
+      "explicacion": "El umbral se decide con datos y equilibrando rechazos falsos y fugas. El puntaje RRF no mide parecido, así que no sirve. Las preguntas que mencionan lugares o temas de la empresa se cuelan con scores altos: en la lección 3, \"farmacia de Barrio Italia\" tuvo un coseno mayor que la pregunta válida \"¿En qué fecha nació la empresa?\". Por eso el umbral es un primer filtro y se mantiene la instrucción al LLM."
+    },
+    {
+      "id": "n5-e10",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "reranking",
+      "dificultad": 2,
+      "pregunta": "¿Por qué el reranking se aplica a unos pocos candidatos (por ejemplo 8) y no a toda la colección?",
+      "opciones": [
+        "Porque requiere evaluar cada par pregunta-trozo con un modelo lento: con miles de trozos tardaría demasiado",
+        "Porque el reranker solo acepta como máximo 8 textos por diseño",
+        "Porque los candidatos ya vienen perfectamente ordenados",
+        "Porque Qdrant borra los trozos que no están entre los primeros"
+      ],
+      "correcta": 0,
+      "explicacion": "La búsqueda con embeddings es rápida porque los vectores de los trozos ya están calculados. El reranker procesa cada par (pregunta, trozo) en el momento: con el LLM como juez es una llamada por trozo. Por eso se usa en dos etapas: búsqueda rápida → pocos candidatos → reranking fino."
+    },
+    {
+      "id": "n5-e11",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "examen"
+      ],
+      "tema": "reranking",
+      "dificultad": 2,
+      "pregunta": "Un cross-encoder como `bge-reranker` calcula un vector para la pregunta y otro para el trozo por separado, y luego los compara con similitud coseno.",
+      "correcta": false,
+      "explicacion": "Falso. Eso describe la búsqueda con embeddings (un *bi-encoder*). El cross-encoder lee la pregunta y el trozo **juntos** y devuelve directamente un puntaje de relevancia: es más preciso, pero hay que ejecutarlo para cada par."
+    },
+    {
+      "id": "n5-e12",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "reescritura",
+      "dificultad": 3,
+      "pregunta": "Mides la reescritura de consultas con 5 preguntas coloquiales. Para \"a q hora atienden los del soporte de la cafetera\", el trozo correcto pasa de la posición 1 (original) a la 7 (reescrita); en las demás, casi no cambia. ¿Qué conclusión es la más sensata?",
+      "opciones": [
+        "La reescritura puede empeorar la búsqueda; no adoptarla sin medir más, o usar multi-query incluyendo la pregunta original en la fusión",
+        "Hay que reescribir siempre, porque una consulta formal es mejor que una coloquial",
+        "El problema es el modelo de embeddings: hay que cambiar bge-m3",
+        "Hay que subir k a 10 para que la reescritura funcione"
+      ],
+      "correcta": 0,
+      "explicacion": "Una técnica se adopta si mejora la métrica. La reescritura puede cambiar el sentido o agregar palabras que despistan. Multi-query con la pregunta original incluida es más estable, porque la original sigue aportando su ranking. Y todas estas técnicas suman latencia (una llamada extra al LLM)."
+    },
+    {
+      "id": "n5-e13",
+      "tipo": "numerica",
+      "uso": [
+        "examen"
+      ],
+      "tema": "reescritura",
+      "dificultad": 2,
+      "pregunta": "Sin multi-query, cada pregunta hace **1** búsqueda vectorial de 0.05 s. Con multi-query haces **1** llamada al LLM (1.2 s) para generar 3 variantes y luego **4** búsquedas de 0.05 s (la pregunta original + las 3 variantes), una tras otra. La fusión RRF tarda casi nada. ¿Cuántos segundos **extra** agrega multi-query por pregunta?",
+      "respuesta": 1.35,
+      "tolerancia": 0.01,
+      "explicacion": "Con multi-query: 1.2 + 4 × 0.05 = 1.4 s. Sin multi-query: 0.05 s. Extra: 1.4 − 0.05 = 1.35 s. Casi todo el costo es la llamada al LLM, no las búsquedas. Lo mismo pasa con la reescritura y con HyDE: cada una suma una llamada al LLM antes de buscar. Por eso, aunque mejore un poco el MRR, hay que ver si la latencia extra vale la pena."
+    },
+    {
+      "id": "n5-e14",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "llm_juez",
+      "dificultad": 3,
+      "pregunta": "Tu juez (`gemma3:4b`, un solo prompt con rúbrica 1-5) le da **fidelidad 3** a \"El Café Aurora cuesta $4.500\" y justifica: \"la respuesta da el precio correcto, $3.900\". ¿Cuál es la mejor mejora del instrumento?",
+      "opciones": [
+        "Separar la respuesta en afirmaciones y preguntar por cada una \"¿el contexto la respalda? SI/NO\", y revisar a mano una muestra",
+        "Subir la temperatura del juez para que sea más creativo",
+        "Pedirle al juez que escriba una justificación más larga",
+        "Quitar el contexto del prompt de fidelidad para que no se confunda"
+      ],
+      "correcta": 0,
+      "explicacion": "Un modelo pequeño se confunde con un prompt largo que pide muchas cosas: aquí \"vio\" en la respuesta el precio del contexto. Preguntas pequeñas con salida simple (SI/NO por afirmación) funcionan mucho mejor, como en la lección 5. La temperatura alta lo haría menos consistente. Y para juzgar fidelidad el contexto es imprescindible (quitarlo sirve para la **relevancia**, no para la fidelidad)."
+    },
+    {
+      "id": "n5-e15",
+      "tipo": "ordenar",
+      "uso": [
+        "examen"
+      ],
+      "tema": "experimentos",
+      "dificultad": 2,
+      "pregunta": "Ordena las etapas de un RAG avanzado, desde que llega la pregunta hasta que se evalúa la respuesta:",
+      "elementos": [
+        "Reescribir la consulta (opcional)",
+        "Buscar candidatos con la búsqueda vectorial y con BM25",
+        "Fusionar los rankings con RRF",
+        "Reranquear los mejores candidatos",
+        "Generar la respuesta con los trozos finales",
+        "Evaluar la fidelidad de la respuesta con un juez"
+      ],
+      "explicacion": "Primero se prepara la consulta, luego se busca con los dos buscadores, se fusiona, se refina el orden con el reranker y se genera. La evaluación de fidelidad necesita la respuesta ya generada, así que va al final (normalmente fuera de línea, sobre el conjunto de evaluación)."
+    },
+    {
+      "id": "n5-e16",
+      "tipo": "multiple_respuesta",
+      "uso": [
+        "examen"
+      ],
+      "tema": "experimentos",
+      "dificultad": 3,
+      "pregunta": "Vas a decidir entre chunk 300, 600 y 800 para el RAG de Nébula Café. ¿Qué prácticas son correctas? Marca todas.",
+      "opciones": [
+        "Cambiar solo el tamaño de chunk y dejar fijos k, el modelo y el tipo de búsqueda",
+        "Medir las tres configuraciones con el mismo conjunto de evaluación",
+        "Definir antes de medir cómo vas a desempatar (por ejemplo, por menos tokens de contexto)",
+        "Elegir la de mayor hit rate aunque gane por una sola pregunta de 19 y use el doble de tokens",
+        "Quitar del conjunto las preguntas que fallan en todas las configuraciones, para que las métricas se vean mejor"
+      ],
+      "correctas": [
+        0,
+        1,
+        2
+      ],
+      "explicacion": "Un A/B limpio cambia una variable, usa el mismo conjunto y fija la regla antes. Una pregunta de 19 vale ≈ 0.053: no justifica duplicar el costo. Y quitar las preguntas difíciles es hacer trampa: esas preguntas son justo las que muestran qué mejorar."
+    },
+    {
+      "id": "n5-q21",
+      "tipo": "numerica",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "metricas",
+      "dificultad": 3,
+      "pregunta": "Relevancia graduada (2 = respuesta completa, 1 = ayuda, 0 = no sirve). Tu buscador devuelve 3 trozos con relevancias **[0, 2, 1]** y el orden ideal sería [2, 1, 0]. Con DCG = Σ relevancia / log2(posición + 1), ¿cuánto vale el **nDCG@3**? (2 decimales)",
+      "respuesta": 0.67,
+      "tolerancia": 0.01,
+      "explicacion": "DCG = 0/log2(2) + 2/log2(3) + 1/log2(4) = 0 + 1.262 + 0.5 = 1.762. IDCG (orden ideal [2,1,0]) = 2/1 + 1/1.585 = 2.631. nDCG = 1.762 / 2.631 ≈ 0.67. El hit@3 sería 1, pero nDCG castiga que la respuesta completa esté en la 2.ª posición y que la 1.ª no sirva."
+    },
+    {
+      "id": "n5-q22",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "diagnostico_fallos",
+      "dificultad": 2,
+      "pregunta": "Etiquetaste a mano los fallos de tu buscador y la etiqueta más frecuente es **dato ausente** (\"¿Tienen estacionamiento?\": la respuesta no está en los documentos). ¿Qué conviene probar primero?",
+      "opciones": [
+        "Búsqueda híbrida con BM25",
+        "HyDE para que la pregunta se parezca a un documento",
+        "Un umbral de score para responder \"no lo sé\"",
+        "Subir k de 4 a 10"
+      ],
+      "correcta": 2,
+      "explicacion": "Si el dato no está en los documentos, ninguna técnica de búsqueda lo va a encontrar: lo correcto es detectar que nada se parece lo suficiente y responder \"no lo sé\" (umbral de la lección 3 y la regla del prompt). Híbrida sirve para códigos exactos, HyDE para preguntas vagas, y subir k solo mete más ruido."
+    },
+    {
+      "id": "n5-q23",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "experimentos",
+      "dificultad": 1,
+      "pregunta": "Si eliges la mejor de 12 configuraciones mirando las mismas 19 preguntas con las que después reportas su hit rate, ese número es una buena estimación, sin sesgo, de cómo rendirá con preguntas nuevas.",
+      "correcta": false,
+      "explicacion": "Falso. Elegiste justo la que mejor le fue con ESAS preguntas (suerte incluida): su número está inflado (sesgo de selección). Por eso se separa un conjunto de ajuste para elegir y uno de prueba (preguntas reservadas) que se mira una sola vez al final."
+    },
+    {
+      "id": "n5-q24",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "evaluacion",
+      "dificultad": 2,
+      "pregunta": "Generas 30 preguntas sintéticas pidiéndole al LLM \"una pregunta que este trozo responda\". Con ellas, BM25 parece casi tan bueno como la búsqueda vectorial, aunque con preguntas de personas pierde claramente. ¿Por qué?",
+      "opciones": [
+        "Porque el LLM escribe la pregunta mirando el trozo y reutiliza sus palabras, y BM25 premia las coincidencias literales",
+        "Porque las preguntas sintéticas son más largas y los embeddings funcionan peor con textos largos",
+        "Porque BM25 usa el mismo LLM para puntuar",
+        "Porque las preguntas sintéticas siempre están fuera de dominio"
+      ],
+      "correcta": 0,
+      "explicacion": "El LLM tiene el trozo delante y copia su vocabulario (en la lección 9, ≈ 50 % de solapamiento léxico contra ≈ 38 % de las paráfrasis). Eso favorece a BM25 y puede invertir el ranking de buscadores. Las sintéticas sirven para volumen, no como única verdad."
+    },
+    {
+      "id": "n5-q25",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "metricas",
+      "dificultad": 3,
+      "pregunta": "Tu índice HNSW tiene **recall 0.99** comparado con la búsqueda exacta, pero el hit@5 de tu RAG con el conjunto de evaluación es **0.60**. ¿Qué haces primero?",
+      "opciones": [
+        "Subir los parámetros de HNSW (ef, m) para llegar a recall 1.0",
+        "Medir el hit@5 con búsqueda exacta; si sigue bajo, el problema está en el modelo de embeddings o en el troceado, no en el índice",
+        "Cambiar la distancia de la colección a producto punto",
+        "Bajar k a 1 para que la precision suba"
+      ],
+      "correcta": 1,
+      "explicacion": "Son dos recall distintos. El del índice (0.99) dice que HNSW encuentra casi los mismos vecinos que la fuerza bruta. El de recuperación (hit@5 = 0.60) dice que esos vecinos no traen la respuesta. Un índice perfecto devuelve con exactitud los vecinos de un espacio que no entiende tu dominio: no ajustes HNSW cuando el problema es el embedding."
+    },
+    {
+      "id": "n5-q26",
+      "tipo": "numerica",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "latencia",
+      "dificultad": 2,
+      "pregunta": "Mides 100 consultas: 94 tardan **20 ms** y 6 tardan **900 ms**. ¿Cuánto vale la latencia **media** en ms?",
+      "respuesta": 72.8,
+      "tolerancia": 0.1,
+      "explicacion": "Media = (94·20 + 6·900) / 100 = (1.880 + 5.400) / 100 = 72.8 ms. Pero la mediana (p50) es 20 ms y el p95 es 900 ms: la media no describe a nadie. Por eso se reportan percentiles: el p95 muestra la cola lenta que sufren 6 de cada 100 usuarios."
+    },
+    {
+      "id": "n5-q27",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "modelos",
+      "dificultad": 2,
+      "pregunta": "Entrenas un adaptador lineal W (1024 × 1024) con 49 pares pregunta→trozo. Resultado: hit@5 = **1.00** con las preguntas de entrenamiento y **0.70** con las reservadas (sin adaptador: 1.00). ¿Qué pasó?",
+      "opciones": [
+        "Sobreajuste: W memorizó los ejemplos y deforma el espacio para preguntas nuevas",
+        "Subajuste: W es demasiado simple",
+        "El adaptador mejoró el sistema, porque llegó a 1.00",
+        "Las preguntas reservadas están mal etiquetadas"
+      ],
+      "correcta": 0,
+      "explicacion": "Un millón de números para ajustar con 49 ejemplos: W puede aprender de memoria 'esta pregunta → este trozo'. Rinde perfecto en lo visto y peor en lo nuevo. La regularización (empujar W hacia la identidad) y muchos más datos lo mitigan; y siempre se evalúa con preguntas reservadas."
+    },
+    {
+      "id": "n5-q28",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "bm25",
+      "dificultad": 1,
+      "pregunta": "En la fórmula de BM25, ¿qué controla el parámetro **b**?",
+      "opciones": [
+        "Cuánto suma cada repetición de la palabra en el trozo (saturación del TF)",
+        "Cuánto se castiga a los trozos largos (normalización por largo)",
+        "El valor del IDF de cada palabra",
+        "Cuántos resultados devuelve la búsqueda"
+      ],
+      "correcta": 1,
+      "explicacion": "b (entre 0 y 1) pesa el término |D|/largo_medio: con b = 1 un trozo largo se castiga del todo (tiene más palabras 'por casualidad'); con b = 0 el largo no importa. La saturación del TF la controla k1."
+    },
+    {
+      "id": "n5-q29",
+      "tipo": "multiple_respuesta",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "hibrida_rrf",
+      "dificultad": 2,
+      "pregunta": "Sobre los **vectores dispersos** de Qdrant (la colección `n5_sparse` de la lección 2), marca las afirmaciones correctas:",
+      "opciones": [
+        "Se guardan como pares {índice: peso}, solo para las palabras que aparecen",
+        "Con `modifier=IDF`, Qdrant calcula el IDF a partir de la colección",
+        "Ollama devuelve la salida dispersa de bge-m3 junto con la densa",
+        "Un vector disperso ocupa siempre 1024 × 4 bytes, igual que uno denso"
+      ],
+      "correctas": [
+        0,
+        1
+      ],
+      "explicacion": "Disperso = casi todo ceros, así que solo se guardan los pares distintos de 0 (un trozo de 75 palabras distintas ocupa ≈ 600 bytes). Con modifier=IDF el IDF lo pone el servidor. bge-m3 original tiene salidas densa, dispersa y multivector, pero Ollama solo expone la densa."
+    },
+    {
+      "id": "n5-q30",
+      "tipo": "numerica",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "hibrida_rrf",
+      "dificultad": 3,
+      "pregunta": "Qdrant calcula RRF como 1 / (k + posición), contando la posición **desde 0**. Un trozo sale **1.º** en la lista densa y **3.º** en la dispersa. Con `Rrf(k=61)`, ¿cuánto vale su puntaje? (4 decimales)",
+      "respuesta": 0.0323,
+      "tolerancia": 0.0001,
+      "explicacion": "Desde 0, el 1.º es la posición 0 y el 3.º la posición 2: 1/(61+0) + 1/(61+2) = 0.01639 + 0.01587 ≈ 0.0323. Es exactamente lo mismo que nuestra fórmula 1/(60+1) + 1/(60+3), que cuenta desde 1: por eso, para igualar a comun.fusion_rrf (constante 60), al servidor se le pide k = 61."
+    },
+    {
+      "id": "n5-q31",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "hibrida_rrf",
+      "dificultad": 2,
+      "pregunta": "Fusionas con `0.5 · coseno + 0.5 · bm25` **sin normalizar**. El coseno vale entre 0.3 y 0.7; BM25 entre 0 y 12. ¿Qué pasa?",
+      "opciones": [
+        "Nada: α = 0.5 reparte el peso por igual",
+        "BM25 domina el resultado, porque sus números son mucho más grandes",
+        "El coseno domina, porque está entre 0 y 1",
+        "La fusión equivale a RRF"
+      ],
+      "correcta": 1,
+      "explicacion": "El peso efectivo depende de la escala: una diferencia de 5 puntos BM25 aplasta cualquier diferencia de coseno. Por eso se normaliza antes (min-max por consulta, por ejemplo). En la lección 2, sin normalizar, las preguntas de paráfrasis cayeron a MRR 0.52, casi como BM25 solo."
+    },
+    {
+      "id": "n5-q32",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "modelos",
+      "dificultad": 1,
+      "pregunta": "Un modelo de embeddings aparece **1.º en el promedio** de la tabla MTEB. ¿Qué haces con él?",
+      "opciones": [
+        "Lo adoptas directamente: el benchmark ya lo midió",
+        "Lo pones en tu lista corta y lo comparas con otros usando TU conjunto de evaluación",
+        "Lo descartas: los benchmarks no sirven",
+        "Eliges el de más dimensiones de la tabla"
+      ],
+      "correcta": 1,
+      "explicacion": "Preselecciona con MTEB, decide con tu set. El promedio mezcla tareas que quizá no te importan, puede haber contaminación (el modelo vio datos parecidos al benchmark) y tu dominio (manuales de cafetería en español chileno) es distinto."
+    },
+    {
+      "id": "n5-q33",
+      "tipo": "completar",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "reescritura",
+      "dificultad": 1,
+      "pregunta": "Buscar una pregunta corta (\"¿qué pasa con el E-58?\") entre trozos largos de documento se llama búsqueda ____ (una palabra). HyDE y los prefijos de instrucción ayudan con ella.",
+      "respuestas_aceptadas": [
+        "asimétrica",
+        "asimetrica"
+      ],
+      "explicacion": "Búsqueda asimétrica: consulta y documentos tienen forma muy distinta. HyDE la vuelve casi simétrica (párrafo contra párrafo) y los prefijos (search_query: / search_document:) le dicen al modelo de qué lado está cada texto."
+    },
+    {
+      "id": "n5-q34",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "recuperacion_avanzada",
+      "dificultad": 2,
+      "pregunta": "\"¿Cuánto me cuesta un Café Aurora si llevo mi propio termo?\" falla a menudo con una sola búsqueda (k = 4). ¿Por qué?",
+      "opciones": [
+        "Porque necesita dos datos que están en documentos distintos (precio en el menú y descuento en sostenibilidad), y el vector de la pregunta se parece más a uno de ellos",
+        "Porque la palabra 'termo' no tiene embedding",
+        "Porque es una pregunta fuera de dominio",
+        "Porque k = 4 es demasiado grande"
+      ],
+      "correcta": 0,
+      "explicacion": "Es una pregunta de dos saltos. Descomponerla con el LLM (\"precio del Café Aurora\" + \"descuento por termo\") y buscar cada parte suele cubrir ambos datos, a costa de 1 llamada al LLM y más búsquedas. La descomposición también puede equivocarse."
+    },
+    {
+      "id": "n5-q35",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "llm_juez",
+      "dificultad": 2,
+      "pregunta": "Llamas al juez con `format=\"json\"` y responde `{\"puntuación\": \"10\"}`, aunque tu código busca la clave `puntaje` con un entero. ¿Qué te daría un **esquema JSON** en `format` que `format=\"json\"` no da?",
+      "opciones": [
+        "Que la salida sea JSON válido",
+        "Que la salida tenga exactamente las claves y los tipos del esquema (`puntaje`: entero)",
+        "Que la nota sea correcta",
+        "Que el juez sea más consistente entre corridas"
+      ],
+      "correcta": 1,
+      "explicacion": "format='json' solo garantiza sintaxis válida; las claves y tipos los elige el modelo. Con un esquema, Ollama restringe la generación para que encaje (claves, tipos). No garantiza que la nota tenga sentido ni reduce la varianza: en la lección 3 la nota con esquema bailó incluso más."
+    },
+    {
+      "id": "n5-q36",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "recuperacion_avanzada",
+      "dificultad": 2,
+      "pregunta": "Autoconsulta: para \"¿Qué cambió en el menú en 2022?\" el LLM extrae `{tipo: \"menu\", anio: 2022}`, pero ningún trozo del menú menciona 2022. ¿Qué debería hacer el sistema?",
+      "opciones": [
+        "Responder 'no encontré nada' sin más",
+        "Relajar el filtro paso a paso (quitar el año, luego el tipo) antes de rendirse",
+        "Inventar un trozo de 2022",
+        "Pedirle al LLM otro año al azar"
+      ],
+      "correcta": 1,
+      "explicacion": "Es el plan B de la lección 10: un filtro demasiado específico (o equivocado) da 0 resultados aunque haya información útil. Se relaja gradualmente. Y antes, se valida lo que devolvió el LLM (solo tipos existentes, años razonables)."
+    },
+    {
+      "id": "n5-q37",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "reranking",
+      "dificultad": 1,
+      "pregunta": "En MMR, la puntuación es `λ · relevancia − (1 − λ) · redundancia`. ¿Qué obtienes con **λ = 1**?",
+      "opciones": [
+        "El top-k normal, ordenado solo por parecido con la pregunta",
+        "Solo diversidad, aunque los trozos no tengan relación con la pregunta",
+        "Un orden aleatorio",
+        "El mismo resultado que RRF"
+      ],
+      "correcta": 0,
+      "explicacion": "Con λ = 1 el término de redundancia desaparece: queda la similitud con la pregunta, es decir, el top-k de siempre. Al bajar λ entran trozos de más secciones y documentos (menos redundancia) a costa de relevancia."
+    },
+    {
+      "id": "n5-q38",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "recuperacion_avanzada",
+      "dificultad": 2,
+      "pregunta": "En el corpus de Nébula Café, la recuperación contextual (un LLM escribe 1-2 frases de contexto para cada trozo) superó al encabezado fijo del nivel 4 y además costó lo mismo al indexar.",
+      "correcta": false,
+      "explicacion": "Falso en las dos partes: aquí el encabezado fijo dio MRR ≈ 0.99 y el contextual ≈ 0.96, y el contextual costó 40 llamadas al LLM y ≈ 26.000 tokens de entrada (el fijo, cero). Con documentos cortos y bien titulados no compensa; brilla con documentos largos donde un trozo suelto no dice de qué habla."
+    },
+    {
+      "id": "n5-q39",
+      "tipo": "numerica",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "recuperacion_avanzada",
+      "dificultad": 2,
+      "pregunta": "MaxSim = Σ (sobre cada vector de la consulta) del máximo coseno con los vectores del trozo. La consulta tiene 2 vectores y el trozo 3. Cosenos de q1 con las 3 frases: [0.2, 0.7, 0.4]; de q2: [0.5, 0.1, 0.3]. ¿Cuánto vale MaxSim?",
+      "respuesta": 1.2,
+      "tolerancia": 0.001,
+      "explicacion": "Para q1 el máximo es 0.7; para q2, 0.5. MaxSim = 0.7 + 0.5 = 1.2. Cada vector de la consulta se queda con su mejor frase del trozo: así un detalle enterrado en una frase no se diluye en un vector 'promedio'."
+    },
+    {
+      "id": "n5-q40",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "metricas",
+      "dificultad": 2,
+      "pregunta": "Subes k de 4 a 20: el recall@k sube, pero las respuestas del LLM **empeoran**. ¿Cuál es la explicación más probable?",
+      "opciones": [
+        "El recall está mal calculado",
+        "Más contexto con ruido y el trozo útil queda 'perdido en el medio', donde el LLM lo aprovecha peor",
+        "Con k = 20 la búsqueda vectorial deja de funcionar",
+        "El LLM solo lee el primer trozo"
+      ],
+      "correcta": 1,
+      "explicacion": "Liu et al. (2023): los LLM aprovechan mejor lo que está al principio o al final del contexto. Con 20 trozos, el correcto puede quedar en el medio y rodeado de texto irrelevante. Subir k no es gratis: importan el orden (MRR, reranking) y la precision."
+    },
+    {
+      "id": "n5-q41",
+      "tipo": "multiple_respuesta",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "llm_juez",
+      "dificultad": 2,
+      "pregunta": "Al RAG le diste 4 trozos. ¿Cuáles de estos casos debería marcar `verificar_citas` como cita fallida?",
+      "opciones": [
+        "La frase cita [6]",
+        "La frase cita [2], pero el trozo 2 no dice lo que afirma la frase",
+        "La frase cita [1] y el trozo 1 dice exactamente eso",
+        "La frase cita [3] y el trozo 3 lo respalda con otras palabras"
+      ],
+      "correctas": [
+        0,
+        1
+      ],
+      "explicacion": "Dos fallos posibles: la cita no existe ([6] con 4 trozos) o no respalda la frase. Las otras dos son citas correctas: respaldar con otras palabras es válido. Una respuesta sin ninguna cita no es una cita fallida, pero no se puede verificar."
+    },
+    {
+      "id": "n5-q42",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "costo",
+      "dificultad": 1,
+      "pregunta": "Vas a hacer muchas preguntas seguidas sobre el mismo contexto largo. Para que el motor pueda reutilizar la **caché del prefijo**, ¿dónde pones la pregunta?",
+      "opciones": [
+        "Al principio del prompt",
+        "Al final del prompt, después de las instrucciones y el contexto",
+        "En medio del contexto",
+        "Da igual"
+      ],
+      "correcta": 1,
+      "explicacion": "La caché reutiliza los tokens iniciales idénticos. Lo fijo primero (instrucciones, documentos) y lo variable al final (la pregunta). Ojo: prompt_eval_count informa el total de tokens; el ahorro se ve en prompt_eval_duration (y en el precio de las APIs con caché)."
+    },
+    {
+      "id": "n5-q43",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "bases_vectoriales",
+      "dificultad": 2,
+      "pregunta": "En **pgvector** (PostgreSQL), ¿qué operador calcula la **distancia coseno**?",
+      "opciones": [
+        "`<->`",
+        "`<#>`",
+        "`<=>`",
+        "`<%>`"
+      ],
+      "correcta": 2,
+      "explicacion": "`<->` es distancia euclidiana, `<#>` es el producto interno NEGATIVO y `<=>` la distancia coseno. El índice debe crearse con la clase de operador que coincide (vector_cosine_ops para <=>); si no, PostgreSQL no lo usa y EXPLAIN ANALYZE mostrará un Seq Scan."
+    },
+    {
+      "id": "n5-q44",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "bases_vectoriales",
+      "dificultad": 2,
+      "pregunta": "En FAISS, un índice `\"IVF1024,PQ32\"` necesita llamar a `train()` con vectores de ejemplo antes de `add()`, mientras que un índice `\"Flat\"` no lo necesita.",
+      "correcta": true,
+      "explicacion": "Verdadero. IVF agrupa los vectores en 1.024 grupos (k-means) y PQ comprime cada vector en 32 bytes: ambos aprenden de datos de ejemplo. Flat es fuerza bruta: guarda los vectores tal cual. Para coseno con FAISS se usa IndexFlatIP con vectores normalizados."
+    },
+    {
+      "id": "n5-e17",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "modelos",
+      "dificultad": 2,
+      "pregunta": "Un colega propone cambiar bge-m3 (1024 dims) por qwen3-embedding (2560 dims) \"porque tiene más dimensiones\". En la lección 7, con 39 preguntas, bge-m3 sacó MRR ≈ 0.99 y qwen3-embedding ≈ 0.95. ¿Qué respondes?",
+      "opciones": [
+        "Tiene razón: más dimensiones siempre capturan más significado",
+        "La dimensión fija cuánto ocupa el vector, no cuánto entiende el modelo; con estos datos bge-m3 rinde igual o mejor con 2,5 veces menos memoria, y la decisión se toma con el conjunto de evaluación",
+        "Hay que truncar qwen3-embedding a 1024 y así será igual que bge-m3",
+        "Da igual el modelo: lo que importa es el índice HNSW"
+      ],
+      "correcta": 1,
+      "explicacion": "Más dimensiones no es mejor por defecto. La calidad depende del entrenamiento (idiomas, datos, tarea). qwen3-embedding ocupa 10.2 GB por millón de trozos frente a 4.1 GB y tarda más en indexar. Se mide con tus preguntas, con intervalos de confianza, y si empatan gana el más barato."
+    },
+    {
+      "id": "n5-e18",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "modelos",
+      "dificultad": 2,
+      "pregunta": "Indexaste los trozos con nomic-embed-text anteponiendo `search_document: `, pero la API de búsqueda envía la pregunta **sin** `search_query: `. ¿Qué pasa?",
+      "opciones": [
+        "Qdrant lanza un error de dimensión",
+        "Ollama rechaza la petición por falta de prefijo",
+        "No hay ningún error: la pregunta queda en otra zona del espacio y la calidad cambia en silencio; solo el conjunto de evaluación lo detecta",
+        "La búsqueda mejora porque la pregunta queda más corta"
+      ],
+      "correcta": 2,
+      "explicacion": "Los dos vectores tienen 768 dimensiones, así que todo funciona... peor o distinto. nomic se entrenó con esos prefijos para ubicar preguntas y documentos. En la lección 7 la combinación 'mezclada' fue la peor de las tres. Es un error silencioso clásico cuando indexado y búsqueda los escriben personas distintas."
+    },
+    {
+      "id": "n5-e19",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "experimentos",
+      "dificultad": 3,
+      "pregunta": "Comparas A (vectorial) con B (híbrida) en 19 preguntas: diferencia de hit@4 (A − B) = **+0.105**, con un intervalo de confianza del 95 % por bootstrap pareado de **[0.00, +0.26]**. ¿Qué conclusión es correcta?",
+      "opciones": [
+        "A es un 10,5 % mejor que B con total seguridad",
+        "El intervalo toca el 0: con estos datos no se puede descartar que A y B sean iguales; harían falta más preguntas",
+        "El intervalo demuestra que B es mejor",
+        "Con 5 preguntas el intervalo sería más estrecho y la conclusión más firme"
+      ],
+      "correcta": 1,
+      "explicacion": "El bootstrap remuestrea las preguntas y recalcula la diferencia 1.000 veces. Si el IC 95 % incluye (o toca) el 0, la diferencia observada podría ser azar (aquí son solo 2 preguntas que cambian). Con menos preguntas el intervalo se ENSANCHA, no se estrecha."
+    },
+    {
+      "id": "n5-e20",
+      "tipo": "multiple_respuesta",
+      "uso": [
+        "examen"
+      ],
+      "tema": "errores_silenciosos",
+      "dificultad": 2,
+      "pregunta": "¿Cuáles de estos fallos **no lanzan ninguna excepción** (el sistema sigue respondiendo, solo que peor)?",
+      "opciones": [
+        "Olvidar el prefijo `search_query: ` en las preguntas a nomic-embed-text",
+        "Indexar con ids aleatorios (`uuid4`) y re-ejecutar el script de indexado",
+        "Un `num_ctx` muy corto al calcular los embeddings (con `truncate` por defecto)",
+        "Consultar con un vector de 768 dimensiones una colección creada para 1024"
+      ],
+      "correctas": [
+        0,
+        1,
+        2
+      ],
+      "explicacion": "Los tres primeros son errores silenciosos (lección 8): calidad distinta, puntos duplicados o trozos recortados sin aviso. El cuarto sí da error: Qdrant rechaza un vector de dimensión distinta a la de la colección."
+    },
+    {
+      "id": "n5-e21",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "reescritura",
+      "dificultad": 3,
+      "pregunta": "Con HyDE, para \"¿Cuánto cuesta el Polvo de Estrellas?\" el LLM escribió: \"tiene un precio de $8.500 por taza grande; para compras al por mayor ofrecemos un 10 % de descuento\". El 1.º resultado pasó de 'Bebidas de autor' (con el precio real, $3.700) a 'Cafés clásicos'. ¿Qué explica mejor lo ocurrido?",
+      "opciones": [
+        "HyDE siempre empeora la búsqueda",
+        "Los datos y el vocabulario inventados (precios, tamaños, descuentos) acercaron el embedding del párrafo a otro trozo, diluyendo el nombre exacto que traía la pregunta",
+        "El LLM no conoce el Polvo de Estrellas, así que HyDE no se ejecutó",
+        "El umbral de score eliminó el trozo correcto"
+      ],
+      "correcta": 1,
+      "explicacion": "El párrafo hipotético se busca entero: sus cifras y palabras inventadas también 'tiran'. En preguntas exactas eso puede arrastrar la búsqueda al trozo equivocado; en preguntas vagas, en cambio, HyDE suele ayudar. Por eso se mide por tipo de pregunta (y el umbral se aplica a la pregunta original)."
+    },
+    {
+      "id": "n5-e22",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "llm_juez",
+      "dificultad": 2,
+      "pregunta": "Respuesta ideal: \"El Café Aurora cuesta $3.900.\" Respuesta del RAG: \"El Café Aurora cuesta $9.300.\" Coseno con la ideal = 0.936; F1 por tokens = 0.67. ¿Qué comprobación detecta el error de forma barata y determinista?",
+      "opciones": [
+        "Un umbral de coseno ≥ 0.9",
+        "Un umbral de F1 ≥ 0.5",
+        "Comprobar que el dato clave ('$3.900') o cada cifra de la respuesta aparezca en la ideal o en el contexto",
+        "Contar las palabras de la respuesta"
+      ],
+      "correcta": 2,
+      "explicacion": "Para un embedding, '$3.900' y '$9.300' son casi lo mismo (coseno 0.936), y F1 premia que casi todas las palabras coincidan. Una regla de 'contiene el dato' o de cifras detecta el número cambiado sin gastar llamadas al LLM. Ojo: esa misma regla falla con paráfrasis correctas ('200 pesos' vs '$200'); por eso se combinan métricas."
+    },
+    {
+      "id": "n5-e23",
+      "tipo": "numerica",
+      "uso": [
+        "examen"
+      ],
+      "tema": "llm_juez",
+      "dificultad": 3,
+      "pregunta": "20 respuestas etiquetadas: la persona marca 10 correctas y 10 incorrectas; el juez marca 12 correctas y 8 incorrectas; coinciden en 16 de 20. Con κ = (acuerdo − azar) / (1 − azar) y azar = P(persona ✔)·P(juez ✔) + P(persona ✘)·P(juez ✘), ¿cuánto vale la **kappa de Cohen**?",
+      "respuesta": 0.6,
+      "tolerancia": 0.01,
+      "explicacion": "Acuerdo observado = 16/20 = 0.8. Azar = 0.5·0.6 + 0.5·0.4 = 0.5. κ = (0.8 − 0.5)/(1 − 0.5) = 0.6 (acuerdo moderado-sustancial). Un 80 % de acuerdo suena muy bien, pero la mitad de ese acuerdo se habría dado tirando una moneda sesgada."
+    },
+    {
+      "id": "n5-e24",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "evaluacion",
+      "dificultad": 2,
+      "pregunta": "Matriz 2×2 de una configuración (19 preguntas): recuperación ✔ / respuesta ✔ = 8; recuperación ✔ / respuesta ✘ = 2; recuperación ✘ / respuesta ✔ = 0; recuperación ✘ / respuesta ✘ = 9. ¿Qué atacas primero?",
+      "opciones": [
+        "El prompt del LLM, porque las respuestas fallan",
+        "La recuperación (modelo, híbrida, k...), porque 9 preguntas nunca recibieron el trozo correcto",
+        "El juez, porque está mal calibrado",
+        "Nada: 8 de 19 es aceptable"
+      ],
+      "correcta": 1,
+      "explicacion": "9 de los 11 fallos son de recuperación: el LLM nunca tuvo el dato. Solo 2 son de generación (tenía el dato y respondió mal). Es la configuración BM25 k=1 de la lección 5: buena precisión de contexto (0.53) pero recall de contexto pésimo (0.53)."
+    },
+    {
+      "id": "n5-e25",
+      "tipo": "numerica",
+      "uso": [
+        "examen"
+      ],
+      "tema": "costo",
+      "dificultad": 2,
+      "pregunta": "Un reranking agrega **840 tokens de entrada** por consulta (6 llamadas de ≈ 140 tokens). Con **10.000 consultas al día** y un precio de **USD 0,10 por millón** de tokens de entrada, ¿cuántos USD al día cuesta solo esa entrada extra?",
+      "respuesta": 0.84,
+      "tolerancia": 0.01,
+      "explicacion": "840 × 10.000 = 8.400.000 tokens/día = 8,4 millones × USD 0,10 = USD 0,84 al día (≈ USD 25 al mes) solo por la entrada del reranking, más la salida y la latencia de 6 llamadas extra. Si no sube la calidad, es gasto puro."
+    },
+    {
+      "id": "n5-e26",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "modelos",
+      "dificultad": 2,
+      "pregunta": "Escenario: tus documentos y preguntas están en **español**. Candidatos: all-minilm (384 dims, entrenado en inglés) y bge-m3 (1024 dims, multilingüe). ¿Cuál es el primer paso del árbol de decisión?",
+      "opciones": [
+        "Elegir all-minilm porque ocupa menos memoria",
+        "Descartar los modelos entrenados solo en inglés y medir los multilingües con tu conjunto de evaluación",
+        "Elegir el de más dimensiones",
+        "Truncar bge-m3 a 384 dimensiones para igualarlos"
+      ],
+      "correcta": 1,
+      "explicacion": "El idioma va primero: un modelo entrenado en inglés entiende mal el español chileno (all-minilm sacó MRR ≈ 0.47 en la lección 7). Después vienen memoria, latencia y la medición con tu set."
+    },
+    {
+      "id": "n5-e27",
+      "tipo": "numerica",
+      "uso": [
+        "examen"
+      ],
+      "tema": "modelos",
+      "dificultad": 2,
+      "pregunta": "Escenario de memoria: ¿cuántos **GB** ocupan **2.000.000** de vectores de **768** dimensiones en float32 (4 bytes por número)? Usa 1 GB = 10⁹ bytes.",
+      "respuesta": 6.144,
+      "tolerancia": 0.01,
+      "explicacion": "2.000.000 × 768 × 4 = 6.144.000.000 bytes ≈ 6.14 GB (sin contar el índice HNSW ni el payload). Con 1024 dims serían 8.19 GB y con int8 (1 byte) 1.54 GB: la fórmula N × d × bytes decide si cabe en tu máquina."
+    },
+    {
+      "id": "n5-e28",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "modelos",
+      "dificultad": 2,
+      "pregunta": "Escenario: los técnicos buscan casi siempre por **códigos exactos** (E-47, NB-2207) y números de serie. Ya elegiste bge-m3 por calidad y memoria. Según el árbol de decisión, ¿qué agregas?",
+      "opciones": [
+        "Un modelo con más dimensiones",
+        "Búsqueda híbrida con BM25 (o vectores dispersos)",
+        "Un umbral de score más alto",
+        "HyDE para todas las preguntas"
+      ],
+      "correcta": 1,
+      "explicacion": "Para un embedding, 'E-47' y 'E-34' son casi iguales; BM25 premia el token raro exacto (IDF alto). La híbrida es independiente del modelo de embeddings. HyDE, en cambio, puede inventar datos que arrastran las preguntas exactas."
+    },
+    {
+      "id": "n5-e29",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "examen"
+      ],
+      "tema": "modelos",
+      "dificultad": 3,
+      "pregunta": "Escenario de decisión final: modelo A, MRR 0.91 (IC 95 % [0.86, 0.95]), 4.1 GB por millón de trozos. Modelo B, MRR 0.89 (IC 95 % [0.84, 0.94]), 3.1 GB, y indexa el doble de rápido. ¿Qué eliges?",
+      "opciones": [
+        "A, porque su MRR es mayor",
+        "B: los intervalos se solapan casi por completo (empate técnico), así que gana el más barato en memoria y latencia",
+        "Ninguno: hay que buscar uno con MRR 1.0",
+        "A, porque más memoria significa más calidad"
+      ],
+      "correcta": 1,
+      "explicacion": "Una diferencia de 0.02 con intervalos tan solapados no es distinguible del azar. Con calidad empatada, decide el costo (memoria, velocidad de indexado, latencia). Si la diferencia fuera clara (intervalo de la diferencia lejos del 0), mandaría la calidad."
+    },
+    {
+      "id": "n5-e30",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "examen"
+      ],
+      "tema": "modelos",
+      "dificultad": 2,
+      "pregunta": "Puedes truncar cualquier vector de embeddings de 1024 a 256 dimensiones (quedarte con los primeros 256 números) perdiendo poca calidad, sea cual sea el modelo.",
+      "correcta": false,
+      "explicacion": "Falso. Solo los modelos entrenados con MRL (Matryoshka Representation Learning) concentran la información en las primeras dimensiones y aguantan el truncado. En un modelo sin MRL, truncar destroza la calidad. Compruébalo en la estación comparar-modelos del laboratorio, no lo supongas."
+    },
+    {
+      "id": "n5-q45",
+      "tipo": "numerica",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "coincidencia_modelos",
+      "dificultad": 2,
+      "pregunta": "Para una pregunta, el top-5 de bge-m3 trae los trozos {1, 2, 3, 4, 5} y el de nomic-embed-text trae {1, 2, 6, 7, 8}. ¿Cuánto vale el **Jaccard@5** entre los dos modelos? (escribe un decimal)",
+      "respuesta": 0.25,
+      "tolerancia": 0.01,
+      "explicacion": "Jaccard = en común ÷ distintos en total. En común: {1, 2} → 2. Distintos entre las dos listas: {1, 2, 3, 4, 5, 6, 7, 8} → 8. 2/8 = 0,25. Medido en Nébula (README §14): bge-m3 vs nomic dan un Jaccard@5 medio de 0,28; los dos modelos traen trozos bastante distintos. `uv run curso glosario jaccard`."
+    },
+    {
+      "id": "n5-q46",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "coincidencia_modelos",
+      "dificultad": 2,
+      "pregunta": "Si dos modelos de embeddings tienen un MRR parecido en tu set, entonces casi siempre traen los mismos trozos en el top-5.",
+      "correcta": false,
+      "explicacion": "Falso. El MRR resume solo la posición del primer acierto. Medido con bge-m3 y nomic (README §14): Jaccard@5 medio 0,28, Spearman medio 0,30 y el mismo trozo en el puesto 1 solo en 11 de 19 preguntas. Para saber cuánto coinciden hay que medir el solapamiento de los rankings, no solo comparar promedios."
+    },
+    {
+      "id": "n5-q47",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "presupuesto_memoria",
+      "dificultad": 2,
+      "pregunta": "Tienes un presupuesto de **1024 bytes por vector** para bge-m3 (el original ocupa 4096 B y da MRR 0,974). ¿Qué opción conservó el MRR 0,974 en la medición del curso?",
+      "opciones": [
+        "Guardar las 1024 dimensiones en int8 (1 byte por número)",
+        "Truncar a 256 dimensiones en float32",
+        "Truncar a 512 dimensiones en float16 y luego a int8",
+        "Ninguna: con 1024 bytes siempre se pierde calidad"
+      ],
+      "correcta": 0,
+      "explicacion": "A igual presupuesto (1024 B): int8 con las 1024 dimensiones mantuvo MRR 0,974 (recall@10 0,94; con rescore 1,00), mientras que truncar a 256 dims en float32 bajó a 0,886. La comparación justa entre palancas de ahorro es a igual cantidad de bytes. README §14, punto 2."
+    },
+    {
+      "id": "n5-q48",
+      "tipo": "multiple_respuesta",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "geometria",
+      "dificultad": 3,
+      "pregunta": "**Centrar** los embeddings (restar a cada vector el vector medio del corpus y volver a normalizar). Según lo medido en el curso, ¿qué es correcto? Marca todas las correctas.",
+      "opciones": [
+        "En nomic-embed-text, hit@3 subió de 0,58 a 0,84",
+        "En bge-m3 el MRR siguió en 0,974, pero el trozo correcto quedó más separado del siguiente (margen 0,10 → 0,17)",
+        "El trozo que más se colaba en los top-5 (un *hub*) bajó de 30 apariciones a 24",
+        "Centrar convierte el coseno en una probabilidad"
+      ],
+      "correctas": [
+        0,
+        1,
+        2
+      ],
+      "explicacion": "Los embeddings reales no están centrados en 0 (coseno medio 0,40 en bge-m3 y 0,65 en nomic). Al centrar, nomic mejora hit@3 de 0,58 a 0,84, bge-m3 separa mejor y el *hub* principal pasa de 30 a 24 apariciones (lo esperado eran 10). El coseno sigue sin ser una probabilidad. README §14, punto 3; `uv run curso glosario hubness`."
+    },
+    {
+      "id": "n5-q49",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "procrustes",
+      "dificultad": 2,
+      "pregunta": "Aprendes una matriz W que traduce vectores de nomic (768) al espacio de bge-m3 (1024) con 200 textos de ejemplo. Luego buscas preguntas embebidas con nomic, traducidas con W, contra trozos de bge-m3. ¿Qué resultado se midió?",
+      "opciones": [
+        "hit@5 0,89: mucho mejor que sin traducir (0,16), pero por debajo de usar bge-m3 en los dos lados (1,00)",
+        "hit@5 1,00: la traducción deja los dos espacios idénticos",
+        "hit@5 0,16: traducir no sirve de nada",
+        "Qdrant rechaza los vectores traducidos por tener 1024 números"
+      ],
+      "correcta": 0,
+      "explicacion": "Sin traducir, el acierto queda cerca del azar (0,16 frente a 0,125). Con W (alineamiento lineal, idea de Procrustes) sube a 0,89, sin alcanzar al modelo original (1,00). Los espacios son incompatibles, pero están relacionados. README §14, punto 4; `uv run curso glosario procrustes`."
+    },
+    {
+      "id": "n5-q50",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "umbral",
+      "dificultad": 2,
+      "pregunta": "Curva de abstención de bge-m3 (19 preguntas válidas, 11 de fuera de dominio): umbral 0,40 → responde 19/19 y deja pasar 6/11; 0,45 → 18/19 y 5/11; 0,50 → 17/19 y 0/11; 0,55 → 15/19 y 0/11. Si inventar una respuesta es lo más caro para tu negocio, ¿qué umbral eliges?",
+      "opciones": [
+        "0,50: el más bajo que no deja pasar ninguna pregunta de fuera",
+        "0,40: responde todas las válidas",
+        "0,55: cuanto más alto, mejor",
+        "0,60, porque significa 60 % de seguridad"
+      ],
+      "correcta": 0,
+      "explicacion": "Calibrar es elegir el punto de la curva según qué error cuesta más. 0,50 ya deja fuera las 11 de fuera de dominio y pierde solo 2 válidas; 0,55 pierde 4 sin ganar nada. Un coseno de 0,60 no significa 60 % de seguridad: el score no es una probabilidad, y el umbral de bge-m3 no sirve para otro modelo. README §14, punto 5."
+    },
+    {
+      "id": "n5-q51",
+      "tipo": "completar",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "diversidad",
+      "dificultad": 2,
+      "pregunta": "En Qdrant, `query_points_groups(..., ____=\"fuente\", group_size=1)` devuelve el mejor trozo de **cada documento**: en la prueba del curso, 5 fuentes distintas en vez de 2. Completa el nombre del parámetro.",
+      "respuestas_aceptadas": [
+        "group_by",
+        "groupby",
+        "group by"
+      ],
+      "explicacion": "`group_by` agrupa los resultados por un campo del payload. Para \"¿Qué puedo tomar si no quiero lácteos?\", el top-5 normal traía 4 trozos de menu.md; agrupando por fuente salieron 5 documentos distintos. Es diversidad de fuentes barata; MMR la consigue mirando el contenido. README §14, punto 6."
+    },
+    {
+      "id": "n5-q52",
+      "tipo": "verdadero_falso",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "recomendacion",
+      "dificultad": 2,
+      "pregunta": "En la búsqueda por ejemplos de Qdrant, añadir el negativo \"café negro\" al positivo \"latte de avena\" sacó \"Cafés clásicos\" del top-5.",
+      "correcta": true,
+      "explicacion": "Verdadero. Con solo el positivo salían Leches vegetales, Bebidas de autor y Cafés clásicos. Con el negativo (estrategia average_vector = promedio de positivos menos negativos) Cafés clásicos desaparece y los scores bajan a ~0,40. `best_score` compara cada candidato con cada ejemplo y ordena distinto. README §14, punto 7."
+    },
+    {
+      "id": "n5-q53",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "combinar_modelos",
+      "dificultad": 2,
+      "pregunta": "bge-m3 solo da MRR 0,974 y nomic solo 0,612. Concatenarlos (1792 dims) dio 0,947 y fusionar sus rankings con RRF dio 0,797. ¿Qué conclusión es correcta?",
+      "opciones": [
+        "Combinar un modelo fuerte con uno débil cuesta casi el doble de memoria y no supera al fuerte solo",
+        "Concatenar siempre gana porque tiene más dimensiones",
+        "RRF siempre es mejor que cualquier modelo individual",
+        "La concatenación falla porque Qdrant no acepta 1792 dimensiones"
+      ],
+      "correcta": 0,
+      "explicacion": "Combinar ayuda cuando los modelos son parecidos en calidad y se equivocan en preguntas distintas. Aquí bge-m3 es mucho mejor y la mezcla solo lo diluye: 7168 bytes por trozo para quedar por debajo de 0,974. Más dimensiones no es mejor por sí mismo. README §14, punto 8."
+    },
+    {
+      "id": "n5-q54",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "granularidad",
+      "dificultad": 2,
+      "pregunta": "En la recuperación **de pequeño a grande** (padre-hijo), ¿qué se indexa y qué se entrega al LLM?",
+      "opciones": [
+        "Se indexan frases cortas (hijos) con el parent_id de su sección, y se entrega la sección completa (padre)",
+        "Se indexan secciones completas y se entrega solo la frase más parecida",
+        "Se indexa el documento entero y se entregan sus primeras 5 frases",
+        "Se indexan dos veces los mismos trozos de 600 caracteres"
+      ],
+      "correcta": 0,
+      "explicacion": "La frase da un vector preciso que no se diluye, y la sección padre le da contexto al LLM. Medido en Nébula: frases sueltas MRR 0,816 con ≈ 95 tokens; frase → padre 19/19 hit@5 con ≈ 299 tokens; trozos de 600, 19/19 y MRR 0,974 con ≈ 425 tokens. Con secciones cortas, los trozos de 600 ya rinden; la técnica compensa en documentos largos. README §14, punto 9."
+    },
+    {
+      "id": "n5-q55",
+      "tipo": "opcion_multiple",
+      "uso": [
+        "quiz"
+      ],
+      "tema": "tipeo",
+      "dificultad": 2,
+      "pregunta": "Se añaden errores de tipeo a las 19 preguntas (nivel 1: \"¿Cuánt cuetsa el Caéf Aurofa?\"). hit@5 con 0 → 1 → 3 niveles de error: bge-m3 1,00 → 1,00 → 0,68; nomic 0,74 → 0,47 → 0,32; BM25 0,84 → 0,58 → 0,58. ¿Qué es correcto?",
+      "opciones": [
+        "bge-m3 aguanta mejor los errores leves; BM25 cae en cuanto la palabra exacta deja de coincidir",
+        "BM25 es inmune a los errores de tipeo porque busca palabras",
+        "Todos los modelos densos son igual de robustos",
+        "Los errores de tipeo no afectan a la búsqueda vectorial"
+      ],
+      "correcta": 0,
+      "explicacion": "BM25 necesita la palabra exacta: \"Aurofa\" ya no coincide con \"Aurora\" y pierde el trozo. Los modelos densos trocean en subpalabras y toleran algo de ruido, pero no todos igual: bge-m3 resiste mucho más que nomic. Defensas: corregir la ortografía en la reescritura de la consulta (lección 4) o usar búsqueda híbrida. Mídelo en la estación mapa (errores de tipeo)."
+    }
+  ]
+}

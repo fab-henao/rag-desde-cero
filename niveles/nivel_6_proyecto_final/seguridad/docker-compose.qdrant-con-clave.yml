@@ -1,0 +1,21 @@
+# Qdrant DE PRUEBA con API key (lección 9 del nivel 6).
+#
+#   docker compose -f niveles/nivel_6_proyecto_final/seguridad/docker-compose.qdrant-con-clave.yml up -d
+#   docker compose -f niveles/nivel_6_proyecto_final/seguridad/docker-compose.qdrant-con-clave.yml down
+#
+# Diferencias con el docker-compose.yml del curso:
+#   1) El puerto se publica SOLO en 127.0.0.1 (tu PC). "6335:6333" a secas significaría 0.0.0.0:6335,
+#      es decir, cualquier equipo de tu red wifi podría conectarse.
+#   2) QDRANT__SERVICE__API_KEY exige el encabezado "api-key" en cada petición: sin él, Qdrant responde 401.
+#   3) No tiene volumen: es un contenedor desechable, se borra con `down`.
+#
+# La clave de abajo es de PRUEBA. En un proyecto real, ponla en un archivo .env que no subas a git.
+
+services:
+  qdrant-con-clave:
+    image: qdrant/qdrant:latest
+    container_name: n6-qdrant-con-clave
+    ports:
+      - "127.0.0.1:6335:6333"   # solo accesible desde tu PC
+    environment:
+      - QDRANT__SERVICE__API_KEY=clave-de-prueba-n6

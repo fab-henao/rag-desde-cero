@@ -1,0 +1,191 @@
+{
+  "nivel": 5,
+  "slug": "nivel_5_rag_avanzado",
+  "titulo": "RAG avanzado: medir y mejorar",
+  "descripcion": "Aprendes a medir tu RAG con números (hit rate, recall, precision, MRR, fidelidad) y a mejorarlo con búsqueda híbrida, reranking, umbrales y reescritura de consultas, decidiendo siempre con experimentos y no con corazonadas.",
+  "insignia": "Ingeniero/a de RAG",
+  "horas_estimadas": 14,
+  "requiere": [
+    "ollama",
+    "qdrant"
+  ],
+  "objetivos": [
+    "Al terminar sabrás explicar por qué un RAG se mide con un conjunto de evaluación y no 'probando un par de preguntas'.",
+    "Al terminar sabrás calcular a mano y en código hit rate@k, recall@k, precision@k y MRR.",
+    "Al terminar sabrás explicar la intuición de BM25 (IDF) y cuándo gana a la búsqueda vectorial (códigos como E-47 o NB-2207, nombres propios).",
+    "Al terminar sabrás combinar rankings con Reciprocal Rank Fusion para hacer búsqueda híbrida.",
+    "Al terminar sabrás reordenar resultados con un LLM como juez (reranking) y usar un umbral de score para detectar preguntas fuera de dominio.",
+    "Al terminar sabrás mejorar consultas con reescritura, multi-query y HyDE.",
+    "Al terminar sabrás evaluar respuestas (fidelidad y relevancia) con LLM-as-judge conociendo sus sesgos.",
+    "Al terminar sabrás diseñar un experimento A/B y decidir una configuración con una tabla comparativa, un intervalo de confianza (bootstrap) y preguntas reservadas.",
+    "Al terminar sabrás comparar dos modelos de embeddings midiendo calidad y costo, y explicar por qué más dimensiones no es mejor por defecto.",
+    "Al terminar sabrás reconocer y detectar errores silenciosos (prefijos olvidados, vectores sin normalizar, duplicados, umbral copiado, contexto recortado).",
+    "Al terminar sabrás elegir modelo y dimensión con un árbol de decisión (idioma, memoria, MRL, latencia, híbrida y calidad medida)."
+  ],
+  "lecciones": [
+    {
+      "archivo": "lecciones/01_medir_la_busqueda.py",
+      "titulo": "Medir la búsqueda: hit@k, recall, precision, MRR y etiquetar fallos (🔎 nDCG)",
+      "minutos": 60
+    },
+    {
+      "archivo": "lecciones/02_bm25_e_hibrida.py",
+      "titulo": "BM25 y búsqueda híbrida con RRF (🔎 fórmula de BM25, fusión α, vectores dispersos, Query API)",
+      "minutos": 60
+    },
+    {
+      "archivo": "lecciones/03_reranking.py",
+      "titulo": "Reranking con un LLM juez, umbral de score y salida estructurada (🔎 MMR)",
+      "minutos": 50
+    },
+    {
+      "archivo": "lecciones/04_reescritura_de_consultas.py",
+      "titulo": "Reescritura de consultas, multi-query y HyDE (cuándo ayuda y cuándo daña)",
+      "minutos": 45
+    },
+    {
+      "archivo": "lecciones/05_evaluar_respuestas.py",
+      "titulo": "Evaluar respuestas: fidelidad, F1, coseno, kappa del juez, matriz 2×2 y citas",
+      "minutos": 70
+    },
+    {
+      "archivo": "lecciones/06_experimentos_ab.py",
+      "titulo": "Experimentos A/B: bootstrap, preguntas reservadas y costo (🔎 latencia p95)",
+      "minutos": 60
+    },
+    {
+      "archivo": "lecciones/07_duelo_1024_vs_768.py",
+      "titulo": "Duelo de modelos: bge-m3 (1024) vs nomic (768) con named vectors y ficha final",
+      "minutos": 40
+    },
+    {
+      "archivo": "lecciones/08_errores_silenciosos.py",
+      "titulo": "Errores silenciosos: fallos que no dan error",
+      "minutos": 35
+    },
+    {
+      "archivo": "lecciones/09_profundizar_sinteticas_y_adaptador.py",
+      "titulo": "🔎 Opcional: preguntas sintéticas y adaptador lineal",
+      "minutos": 40
+    },
+    {
+      "archivo": "lecciones/10_profundizar_recuperacion_avanzada.py",
+      "titulo": "🔎 Opcional: dos saltos, autoconsulta, recuperación contextual, multivector y caché del prefijo",
+      "minutos": 60
+    }
+  ],
+  "ejercicios": [
+    {
+      "id": "5.1",
+      "titulo": "Métricas de recuperación: hit rate, recall y MRR",
+      "descripcion": "Implementa hit_rate_at_k, recall_at_k y mrr sobre listas de ids recuperados y conjuntos de ids relevantes.",
+      "archivo": "ejercicios/ej_5_1_metricas.py",
+      "prueba": "pruebas/test_ej_5_1.py",
+      "solucion": "soluciones/ej_5_1_metricas.py",
+      "puntos": 10,
+      "obligatorio": true,
+      "pistas": [
+        "Recorre las preguntas con `zip(rankings, relevantes)` y salta las que tengan el conjunto de relevantes vacío (son fuera de dominio). Al final divide por la cantidad de preguntas que SÍ contaste.",
+        "Para quedarte con los k primeros usa `ranking[:k]`. Hit = ¿hay al menos un id de `ranking[:k]` que esté en `relevantes`? Recall = cuántos relevantes distintos aparecen en `ranking[:k]` dividido por `len(relevantes)`.",
+        "Para MRR usa `for posicion, id_ in enumerate(ranking, start=1):` y en cuanto encuentres el primer relevante suma `1 / posicion` y haz `break`. Si no aparece ninguno, esa pregunta suma 0."
+      ]
+    },
+    {
+      "id": "5.2",
+      "titulo": "Reciprocal Rank Fusion",
+      "descripcion": "Implementa fusion_rrf(listas, k, constante): combina varios rankings sumando 1/(constante + posición) y devuelve los k mejores.",
+      "archivo": "ejercicios/ej_5_2_rrf.py",
+      "prueba": "pruebas/test_ej_5_2.py",
+      "solucion": "soluciones/ej_5_2_rrf.py",
+      "puntos": 10,
+      "obligatorio": true,
+      "pistas": [
+        "Usa un diccionario `puntos = {}` donde la clave es el id y el valor es el puntaje acumulado. Un id que aparece en varias listas va sumando.",
+        "La posición empieza en 1, no en 0: `for posicion, id_ in enumerate(lista, start=1):` y suma `1 / (constante + posicion)`.",
+        "Para ordenar de mayor a menor puntaje y desempatar por id: `sorted(puntos.items(), key=lambda par: (-par[1], par[0]))[:k]`."
+      ]
+    },
+    {
+      "id": "5.3",
+      "titulo": "Umbral de score y preguntas fuera de dominio",
+      "descripcion": "Implementa filtrar_por_umbral y es_fuera_de_dominio para que el RAG diga 'no lo sé' cuando nada se parece lo suficiente.",
+      "archivo": "ejercicios/ej_5_3_umbral.py",
+      "prueba": "pruebas/test_ej_5_3.py",
+      "solucion": "soluciones/ej_5_3_umbral.py",
+      "puntos": 10,
+      "obligatorio": true,
+      "pistas": [
+        "`filtrar_por_umbral` es una list comprehension: quédate con los trozos cuyo `t['score']` sea mayor o igual que el umbral, sin cambiar el orden.",
+        "Una pregunta es fuera de dominio si la lista está vacía o si el MEJOR score es menor que el umbral. El mejor es `max(t['score'] for t in resultados)` (no asumas que vienen ordenados).",
+        "Puedes reutilizar la primera función: `return len(filtrar_por_umbral(resultados, umbral)) == 0`."
+      ]
+    },
+    {
+      "id": "5.4",
+      "titulo": "Evaluar un buscador completo",
+      "descripcion": "Implementa evaluar_buscador(funcion_busqueda, dataset, k) que recorre un conjunto de evaluación y devuelve hit_rate, mrr, precision, n_preguntas y fallos.",
+      "archivo": "ejercicios/ej_5_4_evaluar_buscador.py",
+      "prueba": "pruebas/test_ej_5_4.py",
+      "solucion": "soluciones/ej_5_4_evaluar_buscador.py",
+      "puntos": 15,
+      "obligatorio": true,
+      "pistas": [
+        "Recorre `dataset`, salta los ítems con `item.get('fuera_de_dominio')` y llama a `funcion_busqueda(item['pregunta'], k)`. Quédate con `resultados[:k]` por si la función devuelve de más.",
+        "Para cada trozo usa la función ya hecha `es_relevante(trozo, item)`. La posición del primer relevante (empezando en 1) te da el hit y el 1/posición para MRR; la cantidad de relevantes dividida por k te da la precision de esa pregunta.",
+        "Acumula sumas y una lista `fallos` con el `item['id']` de las preguntas sin ningún relevante. Al final divide cada suma por `n` (si n es 0, devuelve 0.0 en las métricas)."
+      ]
+    },
+    {
+      "id": "5.5",
+      "titulo": "Reranking con un LLM como juez",
+      "descripcion": "Implementa reranquear_con_llm(pregunta, trozos): el LLM puntúa la relevancia de cada trozo de 0 a 10 y los devuelves ordenados de mayor a menor.",
+      "archivo": "ejercicios/ej_5_5_reranking.py",
+      "prueba": "pruebas/test_ej_5_5.py",
+      "solucion": "soluciones/ej_5_5_reranking.py",
+      "puntos": 15,
+      "obligatorio": false,
+      "pistas": [
+        "Para cada trozo arma el prompt con `PROMPT_JUEZ.format(pregunta=pregunta, texto=trozo['texto'])` y llama a `chat([{'role': 'user', 'content': prompt}], temperatura=0.0)`.",
+        "Convierte la respuesta del LLM en número con la función ya hecha `extraer_puntaje(respuesta)`. Guarda una COPIA del trozo con la nueva clave: `{**trozo, 'relevancia': puntaje}` (no modifiques el original).",
+        "Ordena con `sorted(lista, key=lambda t: -t['relevancia'])`. `sorted` es estable: si dos trozos empatan, conservan el orden original de la búsqueda, que es justo lo que queremos."
+      ]
+    }
+  ],
+  "caso": {
+    "archivo": "caso_practico.md",
+    "referencia": "soluciones/caso_referencia.md",
+    "entregables": [
+      "Configuración elegida",
+      "Diagnóstico de los fallos",
+      "Plan de mejora medible",
+      "Límites de la evaluación"
+    ],
+    "rubrica": [
+      {
+        "criterio": "Decisión basada en datos",
+        "descripcion": "Elige una configuración y la justifica con cifras concretas de las tablas (métricas globales y por categoría), considerando también costo: tokens de contexto y latencia.",
+        "max": 3
+      },
+      {
+        "criterio": "Diagnóstico de fallos",
+        "descripcion": "Para cada fallo dice si es de recuperación, de generación o de falta de umbral, y explica la causa técnica con evidencia de los trozos (códigos exactos, sinónimos sin palabras en común, trozo con demasiados precios, score RRF no comparable).",
+        "max": 4
+      },
+      {
+        "criterio": "Plan de mejora medible",
+        "descripcion": "Propone al menos 3 cambios, cada uno con hipótesis, métrica objetivo, cómo se medirá (mismo conjunto de evaluación, A/B cambiando una sola cosa) y criterio de éxito numérico.",
+        "max": 4
+      },
+      {
+        "criterio": "Pensamiento crítico sobre la evaluación",
+        "descripcion": "Reconoce los límites: tamaño del conjunto (una pregunta mueve casi 3 puntos), sesgos del LLM juez (autopreferencia, verbosidad), riesgo de sobreajustar al conjunto de evaluación y necesidad de revisión humana.",
+        "max": 3
+      }
+    ]
+  },
+  "examen": {
+    "num_preguntas": 12,
+    "minutos": 25,
+    "aprobado": 0.9
+  }
+}
